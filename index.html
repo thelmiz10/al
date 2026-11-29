@@ -5,47 +5,231 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Avenue Living – Teams Log Formatter</title>
 <style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; padding: 8px; background: #f3f4f6; color: #111827; }
-  .wrap { max-width: 540px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
-  .top-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
-  input#rawInput { flex: 1; height: 34px; padding: 0 10px; font-size: 12.5px; border: 2px solid #4f46e5; border-radius: 7px; outline: none; min-width: 0; }
-  .demo-btn { height: 34px; font-size: 11.5px; background: #4f46e5; color: #fff; border: none; padding: 0 10px; border-radius: 7px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-  .demo-btn:hover { background: #4338ca; }
-  .copied-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 4px 8px; border-radius: 6px; margin-top: 7px; font-size: 11.5px; font-weight: 600; }
-  .copied-box span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .copied-box button { background: #059669; color: #fff; border: none; border-radius: 4px; padding: 2px 7px; cursor: pointer; font-size: 11px; flex-shrink: 0; }
-  .manual-bar { display: none; gap: 6px; margin-bottom: 6px; align-items: center; background: #fffbeb; border: 1px solid #f59e0b; padding: 4px 8px; border-radius: 6px; }
-  .manual-bar select { flex: 1; padding: 3px 5px; border-radius: 5px; border: 1px solid #d1d5db; font-size: 11.5px; }
-  .group { margin-bottom: 7px; }
+  *, *::before, *::after { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+  body {
+    margin: 0;
+    padding: 10px 8px;
+    background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+    color: #0f172a;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  }
+  .app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .title-group { display: flex; align-items: center; gap: 7px; }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  }
+  .app-title { font-size: 12.5px; font-weight: 700; color: #1e293b; letter-spacing: -0.01em; }
+  .lock-btn {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .lock-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+  .top-row { display: flex; align-items: center; margin-bottom: 9px; }
+  input#rawInput {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  input#rawInput::placeholder { color: #94a3b8; }
+  input#rawInput:focus {
+    background: #ffffff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+  }
+  .manual-bar {
+    display: none;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 5px 9px;
+    border-radius: 8px;
+  }
+  .manual-bar select {
+    flex: 1;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid #fcd34d;
+    background: #fff;
+    color: #1e293b;
+    font-size: 11.5px;
+    outline: none;
+  }
+  .group { margin-bottom: 9px; }
   .group:last-of-type { margin-bottom: 0; }
-  .group h3 { margin: 0 0 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #4b5563; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
-  button.preset { text-align: left; padding: 5px 7px; border-radius: 6px; border: 1px solid; cursor: pointer; font-size: 11.5px; font-weight: 500; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .04s; }
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px 2px;
+  }
+  .group-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dot-res { background: #10b981; }
+  .dot-stf { background: #3b82f6; }
+  .dot-off { background: #f59e0b; }
+  .group h3 {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  button.preset {
+    text-align: left;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: all 0.12s ease;
+  }
+  button.preset:hover { transform: translateY(-1px); box-shadow: 0 3px 6px rgba(15, 23, 42, 0.06); }
   button.preset:active { transform: scale(0.985); }
-  .res { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
-  .res:hover { background: #d1fae5; }
-  .stf { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
-  .stf:hover { background: #dbeafe; }
-  .off { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
-  .off:hover { background: #ffedd5; }
-  .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid #e5e7eb; }
-  .app-title { font-size: 12px; font-weight: 700; color: #374151; letter-spacing: .2px; }
-  .lock-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: #4b5563; border-radius: 5px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 600; }
-  .lock-btn:hover { background: #e5e7eb; color: #111827; }
-  .lock-card { max-width: 340px; margin: 40px auto; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.09); text-align: center; }
-  .lock-card h2 { margin: 0 0 6px; font-size: 16px; color: #111827; }
-  .lock-card p { margin: 0 0 14px; font-size: 12.5px; color: #6b7280; }
-  .pin-row { display: flex; gap: 6px; }
-  .pin-row input { flex: 1; height: 36px; padding: 0 10px; font-size: 14px; letter-spacing: 3px; text-align: center; border: 2px solid #4f46e5; border-radius: 7px; outline: none; }
-  .pin-row button { height: 36px; padding: 0 14px; background: #4f46e5; color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .pin-row button:hover { background: #4338ca; }
+  .res { background: linear-gradient(180deg, #f4fbf8 0%, #ecfdf5 100%); border-color: #a7f3d0; color: #065f46; }
+  .res:hover { background: #d1fae5; border-color: #6ee7b7; }
+  .stf { background: linear-gradient(180deg, #f5f9ff 0%, #eff6ff 100%); border-color: #bfdbfe; color: #1e40af; }
+  .stf:hover { background: #dbeafe; border-color: #93c5fd; }
+  .off { background: linear-gradient(180deg, #fffbf5 0%, #fff7ed 100%); border-color: #fed7aa; color: #9a3412; }
+  .off:hover { background: #ffedd5; border-color: #fdba74; }
+  .copied-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 6px 10px;
+    border-radius: 9px;
+    margin-top: 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.08);
+  }
+  .copied-box span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copied-box button {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+  .copied-box button:hover { background: #15803d; }
+  .lock-card {
+    max-width: 340px;
+    margin: 48px auto;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.08);
+    text-align: center;
+  }
+  .lock-badge {
+    width: 38px;
+    height: 38px;
+    margin: 0 auto 10px;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+  .lock-card h2 { margin: 0 0 5px; font-size: 16px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
+  .lock-card p { margin: 0 0 16px; font-size: 12.5px; color: #64748b; }
+  .pin-row { display: flex; gap: 7px; }
+  .pin-row input {
+    flex: 1;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 15px;
+    letter-spacing: 3px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  .pin-row input:focus {
+    background: #fff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+  }
+  .pin-row button {
+    height: 38px;
+    padding: 0 16px;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    transition: opacity 0.15s ease;
+  }
+  .pin-row button:hover { opacity: 0.92; }
   .pin-err { color: #dc2626; font-size: 11.5px; margin-top: 8px; min-height: 16px; font-weight: 500; }
 </style>
 </head>
 <body>
 <div class="lock-card" id="lockScreen">
-  <h2>🔒 Avenue Living Access</h2>
+  <div class="lock-badge">🔒</div>
+  <h2>Avenue Living Access</h2>
   <p>Enter team access PIN to open the Teams Log Formatter</p>
   <form class="pin-row" onsubmit="unlockApp(event)">
     <input type="password" id="pinInput" inputmode="numeric" maxlength="12" placeholder="••••" autofocus />
@@ -56,27 +240,37 @@
 
 <div class="wrap" id="appWrap" style="display:none;">
   <div class="app-header">
-    <span class="app-title">Avenue Living – Teams Log Formatter</span>
+    <div class="title-group">
+      <span class="status-dot"></span>
+      <span class="app-title">Avenue Living – Teams Log Formatter</span>
+    </div>
     <button class="lock-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
   </div>
   <div class="top-row">
     <input type="text" id="rawInput" placeholder="Paste Ring alert (e.g. APPFEXTEAST500086 • Sunday, Nov 29, 02:05)" />
-    <button class="demo-btn" onclick="fillDemo()">Demo</button>
   </div>
   <div class="manual-bar" id="manualBar">
     <span style="font-size:11px;font-weight:600;color:#92400e;">Unmapped Tag — Building:</span>
     <select id="bldgSelect"></select>
   </div>
-  <div class="group"><h3>Resident Movement</h3><div class="grid" id="grid-res"></div></div>
-  <div class="group"><h3>Visitor / Staff on Site</h3><div class="grid" id="grid-stf"></div></div>
-  <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
+  <div class="group">
+    <div class="group-head"><span class="group-dot dot-res"></span><h3>Resident Movement</h3></div>
+    <div class="grid" id="grid-res"></div>
+  </div>
+  <div class="group">
+    <div class="group-head"><span class="group-dot dot-stf"></span><h3>Visitor / Staff on Site</h3></div>
+    <div class="grid" id="grid-stf"></div>
+  </div>
+  <div class="group">
+    <div class="group-head"><span class="group-dot dot-off"></span><h3>New Movement off site</h3></div>
+    <div class="grid" id="grid-off"></div>
+  </div>
   <div class="copied-box" id="copiedBox" style="display:none;">
     <span id="copiedText"></span>
     <button onclick="copyLast()">Copy</button>
   </div>
 </div>
 <script>
-// Team access PIN (change "9090" below if you want a custom PIN before deploying)
 const ACCESS_PIN = "9865";
 const STORAGE_KEY = "al_teams_unlocked_v1";
 
@@ -243,10 +437,6 @@ rawInput.addEventListener("paste", e => {
   }
 });
 rawInput.addEventListener("input", updateStatus);
-function fillDemo() {
-  rawInput.value = "APPFEXTEAST500086 • Sunday, November 29, 02:05";
-  updateStatus();
-}
 function copyText(str) {
   lastOutput = str;
   const ta = document.createElement("textarea");
