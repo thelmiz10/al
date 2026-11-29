@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avenue Living – Teams Log Formatter</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; padding: 8px; background: #f3f4f6; color: #111827; }
+  .wrap { max-width: 540px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
+  .top-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  input#rawInput { flex: 1; height: 34px; padding: 0 10px; font-size: 12.5px; border: 2px solid #4f46e5; border-radius: 7px; outline: none; min-width: 0; }
+  .demo-btn { height: 34px; font-size: 11.5px; background: #4f46e5; color: #fff; border: none; padding: 0 10px; border-radius: 7px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .demo-btn:hover { background: #4338ca; }
+  .copied-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 4px 8px; border-radius: 6px; margin-top: 7px; font-size: 11.5px; font-weight: 600; }
+  .copied-box span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copied-box button { background: #059669; color: #fff; border: none; border-radius: 4px; padding: 2px 7px; cursor: pointer; font-size: 11px; flex-shrink: 0; }
+  .manual-bar { display: none; gap: 6px; margin-bottom: 6px; align-items: center; background: #fffbeb; border: 1px solid #f59e0b; padding: 4px 8px; border-radius: 6px; }
+  .manual-bar select { flex: 1; padding: 3px 5px; border-radius: 5px; border: 1px solid #d1d5db; font-size: 11.5px; }
+  .group { margin-bottom: 7px; }
+  .group:last-of-type { margin-bottom: 0; }
+  .group h3 { margin: 0 0 3px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #4b5563; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  button.preset { text-align: left; padding: 5px 7px; border-radius: 6px; border: 1px solid; cursor: pointer; font-size: 11.5px; font-weight: 500; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .04s; }
+  button.preset:active { transform: scale(0.985); }
+  .res { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .res:hover { background: #d1fae5; }
+  .stf { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+  .stf:hover { background: #dbeafe; }
+  .off { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .off:hover { background: #ffedd5; }
+  .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid #e5e7eb; }
+  .app-title { font-size: 12px; font-weight: 700; color: #374151; letter-spacing: .2px; }
+  .lock-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: #4b5563; border-radius: 5px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 600; }
+  .lock-btn:hover { background: #e5e7eb; color: #111827; }
+  .lock-card { max-width: 340px; margin: 40px auto; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.09); text-align: center; }
+  .lock-card h2 { margin: 0 0 6px; font-size: 16px; color: #111827; }
+  .lock-card p { margin: 0 0 14px; font-size: 12.5px; color: #6b7280; }
+  .pin-row { display: flex; gap: 6px; }
+  .pin-row input { flex: 1; height: 36px; padding: 0 10px; font-size: 14px; letter-spacing: 3px; text-align: center; border: 2px solid #4f46e5; border-radius: 7px; outline: none; }
+  .pin-row button { height: 36px; padding: 0 14px; background: #4f46e5; color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pin-row button:hover { background: #4338ca; }
+  .pin-err { color: #dc2626; font-size: 11.5px; margin-top: 8px; min-height: 16px; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="lock-card" id="lockScreen">
+  <h2>🔒 Avenue Living Access</h2>
+  <p>Enter team access PIN to open the Teams Log Formatter</p>
+  <form class="pin-row" onsubmit="unlockApp(event)">
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="12" placeholder="••••" autofocus />
+    <button type="submit">Unlock</button>
+  </form>
+  <div class="pin-err" id="pinErr"></div>
+</div>
+
+<div class="wrap" id="appWrap" style="display:none;">
+  <div class="app-header">
+    <span class="app-title">Avenue Living – Teams Log Formatter</span>
+    <button class="lock-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+  </div>
+  <div class="top-row">
+    <input type="text" id="rawInput" placeholder="Paste Ring alert (e.g. APPFEXTEAST500086 • Sunday, Nov 29, 02:05)" />
+    <button class="demo-btn" onclick="fillDemo()">Demo</button>
+  </div>
+  <div class="manual-bar" id="manualBar">
+    <span style="font-size:11px;font-weight:600;color:#92400e;">Unmapped Tag — Building:</span>
+    <select id="bldgSelect"></select>
+  </div>
+  <div class="group"><h3>Resident Movement</h3><div class="grid" id="grid-res"></div></div>
+  <div class="group"><h3>Visitor / Staff on Site</h3><div class="grid" id="grid-stf"></div></div>
+  <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
+  <div class="copied-box" id="copiedBox" style="display:none;">
+    <span id="copiedText"></span>
+    <button onclick="copyLast()">Copy</button>
+  </div>
+</div>
+<script>
+// Team access PIN (change "9090" below if you want a custom PIN before deploying)
+const ACCESS_PIN = "9090";
+const STORAGE_KEY = "al_teams_unlocked_v1";
+
+const lockScreen = document.getElementById("lockScreen");
+const appWrap = document.getElementById("appWrap");
+const pinInput = document.getElementById("pinInput");
+const pinErr = document.getElementById("pinErr");
+
+function showUnlocked() {
+  lockScreen.style.display = "none";
+  appWrap.style.display = "block";
+  setTimeout(() => document.getElementById("rawInput").focus(), 30);
+}
+
+function unlockApp(e) {
+  if (e) e.preventDefault();
+  if (pinInput.value.trim() === ACCESS_PIN) {
+    try { localStorage.setItem(STORAGE_KEY, "1"); } catch (_) {}
+    pinErr.textContent = "";
+    pinInput.value = "";
+    showUnlocked();
+  } else {
+    pinErr.textContent = "Incorrect access PIN";
+    pinInput.select();
+  }
+}
+
+function lockApp() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+  appWrap.style.display = "none";
+  lockScreen.style.display = "block";
+  pinErr.textContent = "";
+  pinInput.value = "";
+  setTimeout(() => pinInput.focus(), 30);
+}
+
+(function checkAuth() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "1") {
+      showUnlocked();
+      return;
+    }
+  } catch (_) {}
+  lockScreen.style.display = "block";
+  appWrap.style.display = "none";
+})();
+
+const BUILDINGS = [
+  { id: "APPA", bldg: "Applewood Village Building A ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "APPB", bldg: "Applewood Village Building B ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "APPF", bldg: "Applewood Village Building F ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "CNA",  bldg: "Canada West Courts A ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "CNB",  bldg: "Canada West Courts B ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "CNC",  bldg: "Canada West Courts C ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "RDPN", bldg: "Reid Park Estates - North Building ", addr: " 121 Clancy Drive, Saskatoon, SK, S7M 5J9" },
+  { id: "RPDE", bldg: "Reid Park Estates - East Building ", addr: " 422 Fairmont Drive, Saskatoon, SK S7M 4P1" },
+  { id: "RDPW", bldg: "Reid Park Estates - West Building ", addr: " 311 Pendygrasse road, Saskatoon, SK S7M 5J7" },
+  { id: "ANG",  bldg: "Angela Dawn ", addr: " 125 Ave O South, Saskatoon, SK" },
+  { id: "ASH",  bldg: "Ashford Manor ", addr: " 510 Avenue X South, Saskatoon, SK" },
+  { id: "LDS",  bldg: "Lady Smith ", addr: " 202 Ave V South, Saskatoon, SK" },
+  { id: "WST",  bldg: "West Ridge ", addr: " 208 Ave V South, Saskatoon, SK" },
+  { id: "MYF",  bldg: "Mayfair Manor ", addr: " 407 5 Ave SE , AB T1A 8C2" },
+  { id: "MRD",  bldg: "Meredith Road Apartments", addr: "650 Meredith Road NE Calgary AB" },
+  { id: "TST",  bldg: "The Stanley (Granville House)", addr: "510 21 Ave SW Calgary AB" },
+  { id: "GLMA", bldg: "Glenmore Gardens - Tower A (2127)", addr: "2105 90 Ave SW Calgary AB" },
+  { id: "GLMB", bldg: "Glenmore Gardens - Tower B (2105)", addr: "2105 90 Ave SW Calgary AB" },
+  { id: "GLME", bldg: "Glenmore Gardens - Elata Tower E", addr: "2160 Paliswood Rd SW, Calgary, AB" },
+  { id: "WVR",  bldg: "Waver Tree Apartments", addr: "26 Maxwell Crescent, Saskatoon, SK" }
+];
+const EXACT_TAGS = {
+  "GLMEXTNRTHW": "GLME", "GLMINTEAST": "GLME", "GLMINTNEAST": "GLME", "GLMINTSEAST": "GLME",
+  "GLMINTLBBYA000462": "GLMA", "GLMINTLBBYB000462": "GLMB"
+};
+const PREFIX_RULES = [
+  ["APPA", "APPA"], ["APPB", "APPB"], ["APPF", "APPF"],
+  ["RDPN", "RDPN"], ["RPDE", "RPDE"], ["RDPE", "RPDE"], ["RDPW", "RDPW"],
+  ["CNA", "CNA"], ["CNB", "CNB"], ["CNC", "CNC"],
+  ["ANG", "ANG"], ["ASH", "ASH"], ["LDS", "LDS"], ["WST", "WST"],
+  ["MYF", "MYF"], ["MRD", "MRD"], ["TST", "TST"], ["WVR", "WVR"]
+];
+const PRESETS = [
+  ["grid-res", "res", "Resident entered the building"],
+  ["grid-res", "res", "Resident left the building"],
+  ["grid-res", "res", "Resident movement inside the building"],
+  ["grid-res", "res", "Resident movement outside the building"],
+  ["grid-res", "res", "Resident using laundry machine"],
+  ["grid-res", "res", "Residents kids playing inside the building"],
+  ["grid-res", "res", "Resident lets another resident inside the building"],
+  ["grid-res", "res", "Resident seen in the hallway area"],
+  ["grid-stf", "stf", "Staff entered the building"],
+  ["grid-stf", "stf", "Staff movement inside the building"],
+  ["grid-stf", "stf", "Staff left the building"],
+  ["grid-stf", "stf", "Staff movement outside the building"],
+  ["grid-stf", "stf", "Staff was seen working inside the building"],
+  ["grid-stf", "stf", "Staff was seen working outside the building"],
+  ["grid-stf", "stf", "Staff was seen inside the laundry room"],
+  ["grid-stf", "stf", "Delivery person on site"],
+  ["grid-off", "off", "Unknown people walk off the site"],
+  ["grid-off", "off", "A person cycles off the site"],
+  ["grid-off", "off", "A person passed by the site"],
+  ["grid-off", "off", "A car drove past the site"],
+  ["grid-off", "off", "A vehicle drove past the site"],
+  ["grid-off", "off", "A car halts in the parking area"],
+  ["grid-off", "off", "A car left the parking area"]
+];
+const bldgSelect = document.getElementById("bldgSelect");
+BUILDINGS.forEach(b => {
+  const opt = document.createElement("option");
+  opt.value = b.id;
+  opt.textContent = `${b.bldg.trim()} — ${b.addr.trim()}`;
+  bldgSelect.appendChild(opt);
+});
+function to12h(text) {
+  const m = text.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+  if (!m) return "";
+  let h = parseInt(m[1], 10), min = m[2], ap = m[3];
+  if (ap) return `${h}:${min} ${ap.toUpperCase()}`;
+  const suf = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${min} ${suf}`;
+}
+function resolveBuilding(camTag) {
+  const exKey = Object.keys(EXACT_TAGS).find(k => camTag === k || camTag.startsWith(k));
+  if (exKey) return BUILDINGS.find(b => b.id === EXACT_TAGS[exKey]);
+  if (camTag.startsWith("GLM")) {
+    if (camTag.endsWith("000463")) return BUILDINGS.find(b => b.id === "GLME");
+    if (camTag.includes("A000462")) return BUILDINGS.find(b => b.id === "GLMA");
+    if (camTag.includes("B000462")) return BUILDINGS.find(b => b.id === "GLMB");
+    return null;
+  }
+  const hit = PREFIX_RULES.find(([pref]) => camTag.startsWith(pref));
+  if (hit) return BUILDINGS.find(b => b.id === hit[1]);
+  return null;
+}
+function parseAlert(raw) {
+  const lines = raw.split(/[\r\n•]+/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  const camTag = lines[0].split(/\s+/)[0].toUpperCase();
+  const timeStr = to12h(lines[lines.length - 1]);
+  if (!camTag || !timeStr) return null;
+  const matched = resolveBuilding(camTag);
+  return { camTag, timeStr, matched };
+}
+const rawInput = document.getElementById("rawInput");
+const manualBar = document.getElementById("manualBar");
+const copiedBox = document.getElementById("copiedBox");
+const copiedText = document.getElementById("copiedText");
+let lastOutput = "";
+function updateStatus() {
+  const parsed = parseAlert(rawInput.value);
+  if (!parsed || parsed.matched) {
+    manualBar.style.display = "none";
+  } else {
+    manualBar.style.display = "flex";
+  }
+}
+rawInput.addEventListener("paste", e => {
+  const pasted = (e.clipboardData || window.clipboardData)?.getData("text");
+  if (pasted && /[\r\n]/.test(pasted)) {
+    e.preventDefault();
+    const lines = pasted.split(/[\r\n•]+/).map(s => s.trim()).filter(Boolean);
+    rawInput.value = lines.length >= 2 ? `${lines[0]} • ${lines[lines.length - 1]}` : pasted.trim();
+    updateStatus();
+  }
+});
+rawInput.addEventListener("input", updateStatus);
+function fillDemo() {
+  rawInput.value = "APPFEXTEAST500086 • Sunday, November 29, 02:05";
+  updateStatus();
+}
+function copyText(str) {
+  lastOutput = str;
+  const ta = document.createElement("textarea");
+  ta.value = str;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+  copiedText.textContent = "Copied: " + str;
+  copiedBox.style.display = "flex";
+}
+function copyLast() {
+  if (lastOutput) copyText(lastOutput);
+}
+PRESETS.forEach(([gridId, cls, label]) => {
+  const btn = document.createElement("button");
+  btn.className = `preset ${cls}`;
+  btn.textContent = label;
+  btn.title = label;
+  btn.onclick = () => {
+    const parsed = parseAlert(rawInput.value);
+    if (!parsed) {
+      rawInput.focus();
+      return;
+    }
+    const bObj = parsed.matched || BUILDINGS.find(b => b.id === bldgSelect.value);
+    const finalLine = `${parsed.camTag}-${bObj.bldg}-${bObj.addr}-${label.trim()} @${parsed.timeStr}`;
+    copyText(finalLine);
+    rawInput.value = "";
+    manualBar.style.display = "none";
+    rawInput.focus();
+  };
+  document.getElementById(gridId).appendChild(btn);
+});
+</script>
+</body>
+</html>
