@@ -5,34 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Avenue Living – Teams Log Formatter</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
   body {
     margin: 0;
-    padding: 10px 8px;
-    background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+    padding: 10px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
     color: #0f172a;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
+
+  /* Main Container */
   .wrap {
     max-width: 540px;
     margin: 0 auto;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 14px;
     padding: 12px;
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
   }
+
+  /* Header */
   .app-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 9px;
-    padding-bottom: 8px;
+    padding-bottom: 7px;
     border-bottom: 1px solid #f1f5f9;
   }
-  .title-group { display: flex; align-items: center; gap: 7px; }
+
+  .app-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
   .status-dot {
     width: 7px;
     height: 7px;
@@ -40,7 +55,14 @@
     background: #10b981;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
   }
-  .app-title { font-size: 12.5px; font-weight: 700; color: #1e293b; letter-spacing: -0.01em; }
+
+  .app-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: -0.01em;
+  }
+
   .lock-btn {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -52,29 +74,47 @@
     font-weight: 600;
     transition: all 0.15s ease;
   }
-  .lock-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
-  .top-row { display: flex; align-items: center; margin-bottom: 9px; }
+
+  .lock-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  /* Input Field */
+  .top-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
   input#rawInput {
     width: 100%;
     height: 36px;
     padding: 0 12px;
     font-size: 12.5px;
-    background: #f8fafc;
     color: #0f172a;
+    background: #f8fafc;
     border: 1.5px solid #cbd5e1;
     border-radius: 9px;
     outline: none;
-    transition: all 0.15s ease;
+    transition: all 0.18s ease;
   }
-  input#rawInput::placeholder { color: #94a3b8; }
+
+  input#rawInput::placeholder {
+    color: #94a3b8;
+  }
+
   input#rawInput:focus {
     background: #ffffff;
     border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.14);
   }
+
+  /* Unmapped Building Bar */
   .manual-bar {
     display: none;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 8px;
     align-items: center;
     background: #fffbeb;
@@ -82,42 +122,58 @@
     padding: 5px 9px;
     border-radius: 8px;
   }
+
+  .manual-bar span {
+    font-size: 11px;
+    font-weight: 600;
+    color: #b45309;
+    white-space: nowrap;
+  }
+
   .manual-bar select {
     flex: 1;
     padding: 4px 6px;
     border-radius: 6px;
     border: 1px solid #fcd34d;
-    background: #fff;
+    background: #ffffff;
     color: #1e293b;
     font-size: 11.5px;
     outline: none;
   }
-  .group { margin-bottom: 9px; }
-  .group:last-of-type { margin-bottom: 0; }
-  .group-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 4px 2px;
+
+  /* Groups & Grids */
+  .group {
+    margin-bottom: 9px;
   }
-  .group-dot { width: 5px; height: 5px; border-radius: 50%; }
-  .dot-res { background: #10b981; }
-  .dot-stf { background: #3b82f6; }
-  .dot-off { background: #f59e0b; }
+
+  .group:last-of-type {
+    margin-bottom: 0;
+  }
+
   .group h3 {
-    margin: 0;
+    margin: 0 0 4px 2px;
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+
+  /* Aesthetic Preset Buttons */
   button.preset {
     text-align: left;
-    padding: 6px 9px;
-    border-radius: 8px;
-    border: 1px solid;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
     cursor: pointer;
     font-size: 11.5px;
     font-weight: 500;
@@ -125,17 +181,51 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    transition: all 0.12s ease;
+    transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
   }
-  button.preset:hover { transform: translateY(-1px); box-shadow: 0 3px 6px rgba(15, 23, 42, 0.06); }
-  button.preset:active { transform: scale(0.985); }
-  .res { background: linear-gradient(180deg, #f4fbf8 0%, #ecfdf5 100%); border-color: #a7f3d0; color: #065f46; }
-  .res:hover { background: #d1fae5; border-color: #6ee7b7; }
-  .stf { background: linear-gradient(180deg, #f5f9ff 0%, #eff6ff 100%); border-color: #bfdbfe; color: #1e40af; }
-  .stf:hover { background: #dbeafe; border-color: #93c5fd; }
-  .off { background: linear-gradient(180deg, #fffbf5 0%, #fff7ed 100%); border-color: #fed7aa; color: #9a3412; }
-  .off:hover { background: #ffedd5; border-color: #fdba74; }
+
+  button.preset:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.05);
+  }
+
+  button.preset:active {
+    transform: scale(0.985);
+  }
+
+  /* Soft Pastel Categories */
+  .res {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .res:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+
+  .stf {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #075985;
+  }
+  .stf:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+  }
+
+  .off {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+  .off:hover {
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+
+  /* Copied Banner */
   .copied-box {
     display: flex;
     align-items: center;
@@ -145,30 +235,41 @@
     border: 1px solid #86efac;
     color: #166534;
     padding: 6px 10px;
-    border-radius: 9px;
+    border-radius: 8px;
     margin-top: 9px;
     font-size: 11.5px;
     font-weight: 600;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.08);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
   }
-  .copied-box span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .copied-box span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .copied-box button {
-    background: #16a34a;
+    background: #10b981;
     color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 5px;
     padding: 3px 9px;
     cursor: pointer;
     font-size: 11px;
     font-weight: 600;
     flex-shrink: 0;
-    transition: background 0.15s ease;
+    transition: background 0.15s;
   }
-  .copied-box button:hover { background: #15803d; }
+
+  .copied-box button:hover {
+    background: #059669;
+  }
+
+  /* Lock Screen Card */
   .lock-card {
     max-width: 340px;
     margin: 48px auto;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
     border: 1px solid #e2e8f0;
     border-radius: 16px;
@@ -176,43 +277,63 @@
     box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.08);
     text-align: center;
   }
-  .lock-badge {
+
+  .lock-icon {
     width: 38px;
     height: 38px;
     margin: 0 auto 10px;
-    border-radius: 10px;
     background: #eef2ff;
     color: #4f46e5;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 18px;
   }
-  .lock-card h2 { margin: 0 0 5px; font-size: 16px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
-  .lock-card p { margin: 0 0 16px; font-size: 12.5px; color: #64748b; }
-  .pin-row { display: flex; gap: 7px; }
+
+  .lock-card h2 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .lock-card p {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .pin-row {
+    display: flex;
+    gap: 7px;
+  }
+
   .pin-row input {
     flex: 1;
     height: 38px;
     padding: 0 10px;
     font-size: 15px;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
     text-align: center;
     background: #f8fafc;
     border: 1.5px solid #cbd5e1;
     border-radius: 9px;
     outline: none;
-    transition: all 0.15s ease;
+    transition: all 0.18s;
   }
+
   .pin-row input:focus {
     background: #fff;
     border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.14);
   }
+
   .pin-row button {
     height: 38px;
     padding: 0 16px;
-    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
     color: #fff;
     border: none;
     border-radius: 9px;
@@ -220,15 +341,29 @@
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
-    transition: opacity 0.15s ease;
+    transition: opacity 0.15s, transform 0.1s;
   }
-  .pin-row button:hover { opacity: 0.92; }
-  .pin-err { color: #dc2626; font-size: 11.5px; margin-top: 8px; min-height: 16px; font-weight: 500; }
+
+  .pin-row button:hover {
+    opacity: 0.94;
+  }
+
+  .pin-row button:active {
+    transform: scale(0.98);
+  }
+
+  .pin-err {
+    color: #e11d48;
+    font-size: 11.5px;
+    margin-top: 9px;
+    min-height: 16px;
+    font-weight: 500;
+  }
 </style>
 </head>
 <body>
 <div class="lock-card" id="lockScreen">
-  <div class="lock-badge">🔒</div>
+  <div class="lock-icon">🔒</div>
   <h2>Avenue Living Access</h2>
   <p>Enter team access PIN to open the Teams Log Formatter</p>
   <form class="pin-row" onsubmit="unlockApp(event)">
@@ -240,7 +375,7 @@
 
 <div class="wrap" id="appWrap" style="display:none;">
   <div class="app-header">
-    <div class="title-group">
+    <div class="app-title-wrap">
       <span class="status-dot"></span>
       <span class="app-title">Avenue Living – Teams Log Formatter</span>
     </div>
@@ -250,26 +385,18 @@
     <input type="text" id="rawInput" placeholder="Paste Ring alert (e.g. APPFEXTEAST500086 • Sunday, Nov 29, 02:05)" />
   </div>
   <div class="manual-bar" id="manualBar">
-    <span style="font-size:11px;font-weight:600;color:#92400e;">Unmapped Tag — Building:</span>
+    <span>Unmapped Tag — Building:</span>
     <select id="bldgSelect"></select>
   </div>
-  <div class="group">
-    <div class="group-head"><span class="group-dot dot-res"></span><h3>Resident Movement</h3></div>
-    <div class="grid" id="grid-res"></div>
-  </div>
-  <div class="group">
-    <div class="group-head"><span class="group-dot dot-stf"></span><h3>Visitor / Staff on Site</h3></div>
-    <div class="grid" id="grid-stf"></div>
-  </div>
-  <div class="group">
-    <div class="group-head"><span class="group-dot dot-off"></span><h3>New Movement off site</h3></div>
-    <div class="grid" id="grid-off"></div>
-  </div>
+  <div class="group"><h3>Resident Movement</h3><div class="grid" id="grid-res"></div></div>
+  <div class="group"><h3>Visitor / Staff on Site</h3><div class="grid" id="grid-stf"></div></div>
+  <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
   <div class="copied-box" id="copiedBox" style="display:none;">
     <span id="copiedText"></span>
     <button onclick="copyLast()">Copy</button>
   </div>
 </div>
+
 <script>
 const ACCESS_PIN = "9865";
 const STORAGE_KEY = "al_teams_unlocked_v1";
@@ -340,10 +467,12 @@ const BUILDINGS = [
   { id: "GLME", bldg: "Glenmore Gardens - Elata Tower E", addr: "2160 Paliswood Rd SW, Calgary, AB" },
   { id: "WVR",  bldg: "Waver Tree Apartments", addr: "26 Maxwell Crescent, Saskatoon, SK" }
 ];
+
 const EXACT_TAGS = {
   "GLMEXTNRTHW": "GLME", "GLMINTEAST": "GLME", "GLMINTNEAST": "GLME", "GLMINTSEAST": "GLME",
   "GLMINTLBBYA000462": "GLMA", "GLMINTLBBYB000462": "GLMB"
 };
+
 const PREFIX_RULES = [
   ["APPA", "APPA"], ["APPB", "APPB"], ["APPF", "APPF"],
   ["RDPN", "RDPN"], ["RPDE", "RPDE"], ["RDPE", "RPDE"], ["RDPW", "RDPW"],
@@ -351,6 +480,7 @@ const PREFIX_RULES = [
   ["ANG", "ANG"], ["ASH", "ASH"], ["LDS", "LDS"], ["WST", "WST"],
   ["MYF", "MYF"], ["MRD", "MRD"], ["TST", "TST"], ["WVR", "WVR"]
 ];
+
 const PRESETS = [
   ["grid-res", "res", "Resident entered the building"],
   ["grid-res", "res", "Resident left the building"],
@@ -376,6 +506,7 @@ const PRESETS = [
   ["grid-off", "off", "A car halts in the parking area"],
   ["grid-off", "off", "A car left the parking area"]
 ];
+
 const bldgSelect = document.getElementById("bldgSelect");
 BUILDINGS.forEach(b => {
   const opt = document.createElement("option");
@@ -383,6 +514,7 @@ BUILDINGS.forEach(b => {
   opt.textContent = `${b.bldg.trim()} — ${b.addr.trim()}`;
   bldgSelect.appendChild(opt);
 });
+
 function to12h(text) {
   const m = text.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
   if (!m) return "";
@@ -392,6 +524,7 @@ function to12h(text) {
   h = h % 12 || 12;
   return `${h}:${min} ${suf}`;
 }
+
 function resolveBuilding(camTag) {
   const exKey = Object.keys(EXACT_TAGS).find(k => camTag === k || camTag.startsWith(k));
   if (exKey) return BUILDINGS.find(b => b.id === EXACT_TAGS[exKey]);
@@ -405,6 +538,7 @@ function resolveBuilding(camTag) {
   if (hit) return BUILDINGS.find(b => b.id === hit[1]);
   return null;
 }
+
 function parseAlert(raw) {
   const lines = raw.split(/[\r\n•]+/).map(s => s.trim()).filter(Boolean);
   if (!lines.length) return null;
@@ -414,11 +548,13 @@ function parseAlert(raw) {
   const matched = resolveBuilding(camTag);
   return { camTag, timeStr, matched };
 }
+
 const rawInput = document.getElementById("rawInput");
 const manualBar = document.getElementById("manualBar");
 const copiedBox = document.getElementById("copiedBox");
 const copiedText = document.getElementById("copiedText");
 let lastOutput = "";
+
 function updateStatus() {
   const parsed = parseAlert(rawInput.value);
   if (!parsed || parsed.matched) {
@@ -427,6 +563,7 @@ function updateStatus() {
     manualBar.style.display = "flex";
   }
 }
+
 rawInput.addEventListener("paste", e => {
   const pasted = (e.clipboardData || window.clipboardData)?.getData("text");
   if (pasted && /[\r\n]/.test(pasted)) {
@@ -436,7 +573,9 @@ rawInput.addEventListener("paste", e => {
     updateStatus();
   }
 });
+
 rawInput.addEventListener("input", updateStatus);
+
 function copyText(str) {
   lastOutput = str;
   const ta = document.createElement("textarea");
@@ -448,9 +587,11 @@ function copyText(str) {
   copiedText.textContent = "Copied: " + str;
   copiedBox.style.display = "flex";
 }
+
 function copyLast() {
   if (lastOutput) copyText(lastOutput);
 }
+
 PRESETS.forEach(([gridId, cls, label]) => {
   const btn = document.createElement("button");
   btn.className = `preset ${cls}`;
