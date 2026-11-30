@@ -131,12 +131,12 @@
     cursor: pointer;
   }
 
-  /* Input Row + Paste Button */
+  /* Input Row + Paste/Clear Buttons */
   .top-row {
     display: flex;
     gap: 6px;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
 
   input#rawInput {
@@ -183,14 +183,26 @@
     border-color: #b1cfc0;
   }
 
-  /* Detected Tag Preview & Location Chips */
-  .sub-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 8px;
+  .clear-btn {
+    height: 36px;
+    padding: 0 9px;
+    background: #faf8f5;
+    border: 1.5px solid #e2dbd0;
+    color: #78716c;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
   }
 
+  .clear-btn:hover {
+    background: #efeae1;
+    color: #1c1917;
+  }
+
+  /* Detected Tag Preview */
   .detected-pill {
     display: none;
     align-items: center;
@@ -202,53 +214,7 @@
     padding: 4px 9px;
     border-radius: 7px;
     font-weight: 500;
-  }
-
-  .chips-row {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-
-  .chip {
-    background: #faf8f5;
-    border: 1px solid #e2dbd0;
-    color: #57534e;
-    border-radius: 6px;
-    padding: 2px 7px;
-    font-size: 10.5px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-
-  .chip:hover {
-    background: #efeae1;
-    color: #1c1917;
-  }
-
-  .chip.active {
-    background: #9e6b55;
-    border-color: #835440;
-    color: #ffffff;
-  }
-
-  input#customDetail {
-    flex: 1;
-    min-width: 115px;
-    height: 23px;
-    padding: 0 7px;
-    font-size: 11px;
-    border: 1px solid #ded7cb;
-    border-radius: 6px;
-    background: #fff;
-    color: #1c1917;
-    outline: none;
-  }
-
-  input#customDetail:focus {
-    border-color: #9e6b55;
+    margin-bottom: 8px;
   }
 
   /* Unmapped Building Bar + Save Rule */
@@ -640,23 +606,14 @@
   </div>
 
   <div class="top-row">
-    <input type="text" id="rawInput" placeholder="Paste Ring alert or tap Paste button →" />
-    <button class="paste-btn" onclick="pasteFromClipboard()" title="Read clipboard automatically">📋 Paste</button>
+    <input type="text" id="rawInput" placeholder="Tap here to auto-paste Ring alert..." />
+    <button class="clear-btn" onclick="clearInput()" title="Clear input">✕</button>
+    <button class="paste-btn" onclick="pasteFromClipboard(true)" title="Read clipboard">📋 Paste</button>
   </div>
 
-  <div class="sub-controls">
-    <div class="detected-pill" id="detectedPill">
-      <span id="detectedText"></span>
-      <span id="detectedTime" style="font-weight:700;color:#2c4a3e;"></span>
-    </div>
-    <div class="chips-row" id="chipsRow">
-      <button type="button" class="chip" data-loc="Main Entrance">Main Entrance</button>
-      <button type="button" class="chip" data-loc="Lobby">Lobby</button>
-      <button type="button" class="chip" data-loc="Hallway">Hallway</button>
-      <button type="button" class="chip" data-loc="Parkade">Parkade</button>
-      <button type="button" class="chip" data-loc="Laundry Room">Laundry</button>
-      <input type="text" id="customDetail" placeholder="+ Unit / detail..." />
-    </div>
+  <div class="detected-pill" id="detectedPill">
+    <span id="detectedText"></span>
+    <span id="detectedTime" style="font-weight:700;color:#2c4a3e;"></span>
   </div>
 
   <div class="manual-bar" id="manualBar">
@@ -781,7 +738,7 @@ function saveProfile() {
   document.getElementById("profileBar").style.display = "none";
 }
 
-/* Normalized Building Directory (Trimmed, zero trailing spaces) */
+/* Normalized Building Directory */
 const BUILDINGS = [
   { id: "APPA", bldg: "Applewood Village Building A", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
   { id: "APPB", bldg: "Applewood Village Building B", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
@@ -915,32 +872,10 @@ const detectedText = document.getElementById("detectedText");
 const detectedTime = document.getElementById("detectedTime");
 const copiedBox = document.getElementById("copiedBox");
 const copiedText = document.getElementById("copiedText");
-const customDetail = document.getElementById("customDetail");
 
-let selectedChip = "";
 let lastOutput = "";
 let lastLogPayload = null;
 const presetButtons = [];
-
-/* Location Chip Toggle */
-document.querySelectorAll("#chipsRow .chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    if (chip.classList.contains("active")) {
-      chip.classList.remove("active");
-      selectedChip = "";
-    } else {
-      document.querySelectorAll("#chipsRow .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      selectedChip = chip.dataset.loc;
-    }
-  });
-});
-
-function clearLocationModifiers() {
-  selectedChip = "";
-  customDetail.value = "";
-  document.querySelectorAll("#chipsRow .chip").forEach(c => c.classList.remove("active"));
-}
 
 function normalizePastedText(text) {
   if (!text) return "";
@@ -951,18 +886,58 @@ function normalizePastedText(text) {
   return text.trim();
 }
 
-async function pasteFromClipboard() {
+function clearInput() {
+  rawInput.value = "";
+  manualBar.style.display = "none";
+  detectedPill.style.display = "none";
+  rawInput.focus();
+}
+
+async function pasteFromClipboard(force = false) {
+  if (!navigator.clipboard || !navigator.clipboard.readText) return false;
   try {
     const clip = await navigator.clipboard.readText();
-    if (clip && clip.trim()) {
-      rawInput.value = normalizePastedText(clip);
-      updateStatus();
-      rawInput.focus();
+    if (!clip || !clip.trim()) return false;
+    const normalized = normalizePastedText(clip);
+    // Avoid overwriting with the formatted output line we just copied
+    if (normalized === lastOutput) return false;
+    if (force || !rawInput.value.trim()) {
+      const parsed = parseAlert(normalized);
+      if (force || parsed) {
+        rawInput.value = normalized;
+        updateStatus();
+        return true;
+      }
     }
-  } catch (_) {
-    rawInput.focus();
-  }
+  } catch (_) {}
+  return false;
 }
+
+/* 1. Auto-paste as soon as you tap or click the input box */
+rawInput.addEventListener("pointerdown", () => {
+  if (!rawInput.value.trim()) {
+    pasteFromClipboard(false);
+  }
+});
+
+rawInput.addEventListener("focus", () => {
+  if (!rawInput.value.trim()) {
+    pasteFromClipboard(false);
+  }
+});
+
+/* 2. Auto-paste when switching back from Ring tab/app */
+window.addEventListener("focus", () => {
+  if (appWrap.style.display !== "none" && !rawInput.value.trim()) {
+    pasteFromClipboard(false);
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && appWrap.style.display !== "none" && !rawInput.value.trim()) {
+    pasteFromClipboard(false);
+  }
+});
 
 function updateStatus() {
   const parsed = parseAlert(rawInput.value);
@@ -1096,7 +1071,7 @@ function openPrefilledForm() {
   window.open(u.toString(), "_blank");
 }
 
-/* Build Preset Buttons with Keyboard Shortcuts (1-9) */
+/* Build Preset Buttons (auto-pastes if box is empty when clicked) */
 PRESETS.forEach(([gridId, cls, actType, label], idx) => {
   const btn = document.createElement("button");
   btn.className = `preset ${cls}`;
@@ -1114,16 +1089,17 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
   lblSpan.textContent = label;
   btn.appendChild(lblSpan);
 
-  btn.onclick = () => {
+  btn.onclick = async () => {
+    if (!rawInput.value.trim()) {
+      await pasteFromClipboard(true);
+    }
     const parsed = parseAlert(rawInput.value);
     if (!parsed) {
       rawInput.focus();
       return;
     }
     const bObj = parsed.matched || BUILDINGS.find(b => b.id === bldgSelect.value);
-    const extras = [selectedChip, customDetail.value.trim()].filter(Boolean);
-    const detailSuffix = extras.length ? ` (${extras.join(" - ")})` : "";
-    const noteBody = `${label.trim()}${detailSuffix} @${parsed.timeStr}`;
+    const noteBody = `${label.trim()} @${parsed.timeStr}`;
     const finalLine = `${parsed.camTag}-${bObj.bldg.trim()}-${bObj.addr.trim()}-${noteBody}`;
 
     lastLogPayload = {
@@ -1131,7 +1107,7 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
       bldg: bObj.bldg.trim(),
       addr: bObj.addr.trim(),
       actType,
-      notes: `${label.trim()}${detailSuffix} @ ${parsed.timeStr}`
+      notes: `${label.trim()} @ ${parsed.timeStr}`
     };
 
     copyText(finalLine);
@@ -1139,8 +1115,6 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
     rawInput.value = "";
     manualBar.style.display = "none";
     detectedPill.style.display = "none";
-    clearLocationModifiers();
-    rawInput.focus();
   };
 
   presetButtons.push(btn);
@@ -1150,7 +1124,7 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
 /* Keyboard Shortcuts 1-9 when alert is loaded */
 document.addEventListener("keydown", e => {
   if (appWrap.style.display === "none") return;
-  if (document.activeElement === customDetail || document.activeElement.closest("#profileBar")) return;
+  if (document.activeElement.closest("#profileBar")) return;
   if (e.key >= "1" && e.key <= "9" && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const parsed = parseAlert(rawInput.value);
     if (parsed) {
