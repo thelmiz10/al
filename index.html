@@ -947,13 +947,15 @@ const PRESETS = [
   ["grid-stf", "stf", "Visitor/Staff on Site", "Staff was seen working outside the building"],
   ["grid-stf", "stf", "Visitor/Staff on Site", "Staff was seen inside the laundry room"],
   ["grid-stf", "stf", "Visitor/Staff on Site", "Delivery person on site"],
+  ["grid-off", "off", "New Movement off site", "Unknown person movement outside of the building"],
   ["grid-off", "off", "New Movement off site", "Unknown people walk off the site"],
   ["grid-off", "off", "New Movement off site", "A person cycles off the site"],
   ["grid-off", "off", "New Movement off site", "A person passed by the site"],
-  ["grid-off", "off", "New Movement off site", "A car drove past the site"],
   ["grid-off", "off", "New Movement off site", "A vehicle drove past the site"],
   ["grid-off", "off", "New Movement off site", "A car halts in the parking area"],
-  ["grid-off", "off", "New Movement off site", "A car left the parking area"]
+  ["grid-off", "off", "New Movement off site", "A car left the parking area"],
+  ["grid-off", "off", "New Movement off site", "A car enter the site"],
+  ["grid-off", "off", "New Movement off site", "A car drove past the site"]
 ];
 
 const bldgSelect = document.getElementById("bldgSelect");
@@ -1340,7 +1342,7 @@ function endSnakeGame() {
 
 function setSnakeDir(nx, ny) {
   if (!snakeRunning) return;
-  if (nx === -dir.x && ny === -dir.y) return; // Prevent instant 180-degree self-collision
+  if (nx === -dir.x && ny === -dir.y) return;
   nextDir = { x: nx, y: ny };
 }
 
@@ -1349,14 +1351,12 @@ function stepSnake() {
   dir = nextDir;
   const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-  // Wall collision
   if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
     drawSnakeScene();
     endSnakeGame();
     return;
   }
 
-  // Self collision
   if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
     drawSnakeScene();
     endSnakeGame();
@@ -1380,7 +1380,6 @@ function drawSnakeScene() {
   const W = snakeCanvas.width;
   const H = snakeCanvas.height;
 
-  // Warm linen grid background
   sctx.fillStyle = "#f4f1ea";
   sctx.fillRect(0, 0, W, H);
 
@@ -1399,7 +1398,6 @@ function drawSnakeScene() {
     sctx.stroke();
   }
 
-  // Apple (Terracotta Red + Leaf)
   const fx = food.x * CELL + CELL / 2;
   const fy = food.y * CELL + CELL / 2;
   sctx.fillStyle = "#c2410c";
@@ -1411,7 +1409,6 @@ function drawSnakeScene() {
   sctx.ellipse(fx + 2, fy - 4, 3, 1.6, -0.5, 0, Math.PI * 2);
   sctx.fill();
 
-  // Snake Body
   snake.forEach((seg, idx) => {
     const px = seg.x * CELL + 1.5;
     const py = seg.y * CELL + 1.5;
@@ -1421,7 +1418,6 @@ function drawSnakeScene() {
     sctx.roundRect(px, py, size, size, idx === 0 ? 4 : 3);
     sctx.fill();
 
-    // Eyes on head
     if (idx === 0) {
       sctx.fillStyle = "#fffdfa";
       sctx.fillRect(px + 2.5, py + 2.5, 2, 2);
@@ -1430,7 +1426,6 @@ function drawSnakeScene() {
   });
 }
 
-/* Swipe controls on Snake Canvas */
 let touchStartX = 0, touchStartY = 0;
 snakeCanvas.addEventListener("pointerdown", e => {
   touchStartX = e.clientX;
@@ -1449,7 +1444,6 @@ snakeCanvas.addEventListener("pointerup", e => {
   }
 });
 
-/* Keyboard Shortcuts (1-9 for logs when input focused/active, Arrows/WASD for Snake) */
 document.addEventListener("keydown", e => {
   if (mainContent.style.display === "none") return;
 
