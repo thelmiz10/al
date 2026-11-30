@@ -19,11 +19,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Main Container - Warm Alabaster & Linen */
   .wrap {
-    max-width: 540px;
+    max-width: 560px;
     margin: 0 auto;
-    background: rgba(255, 253, 250, 0.94);
+    background: rgba(255, 253, 250, 0.95);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid #e7e2d8;
@@ -40,12 +39,14 @@
     margin-bottom: 9px;
     padding-bottom: 7px;
     border-bottom: 1px solid #efeae1;
+    gap: 6px;
   }
 
   .app-title-wrap {
     display: flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
   }
 
   .status-dot {
@@ -54,6 +55,7 @@
     border-radius: 50%;
     background: #5c8374;
     box-shadow: 0 0 0 3px rgba(92, 131, 116, 0.16);
+    flex-shrink: 0;
   }
 
   .app-title {
@@ -61,37 +63,87 @@
     font-weight: 700;
     color: #1c1917;
     letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .lock-btn {
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .hdr-btn {
     background: #f7f4ef;
     border: 1px solid #e7e2d8;
     color: #57534e;
     border-radius: 8px;
-    padding: 3px 9px;
+    padding: 3px 8px;
     font-size: 11px;
     cursor: pointer;
     font-weight: 600;
     transition: all 0.15s ease;
   }
 
-  .lock-btn:hover {
+  .hdr-btn:hover {
     background: #efeae1;
     color: #1c1917;
     border-color: #d6cfc2;
   }
 
-  /* Input Field */
+  /* Profile Bar (Collapsible) */
+  .profile-bar {
+    display: none;
+    background: #f7f4ef;
+    border: 1px solid #e7e2d8;
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .profile-bar input {
+    flex: 1;
+    min-width: 110px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    border: 1px solid #d6cfc2;
+    border-radius: 6px;
+    background: #fff;
+    color: #1c1917;
+    outline: none;
+  }
+
+  .profile-bar button {
+    height: 28px;
+    padding: 0 10px;
+    background: #466d5d;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Input Row + Paste Button */
   .top-row {
     display: flex;
+    gap: 6px;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   input#rawInput {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 36px;
-    padding: 0 12px;
+    padding: 0 11px;
     font-size: 12.5px;
     color: #1c1917;
     background: #faf8f5;
@@ -111,15 +163,104 @@
     box-shadow: 0 0 0 3.5px rgba(158, 107, 85, 0.13);
   }
 
-  /* Unmapped Building Bar */
+  .paste-btn {
+    height: 36px;
+    padding: 0 11px;
+    background: #f1f6f3;
+    border: 1.5px solid #c6dcd0;
+    color: #2c4a3e;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .paste-btn:hover {
+    background: #e3eee8;
+    border-color: #b1cfc0;
+  }
+
+  /* Detected Tag Preview & Location Chips */
+  .sub-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .detected-pill {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    background: #f4f1ea;
+    border: 1px solid #e4ddd0;
+    color: #44403c;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-weight: 500;
+  }
+
+  .chips-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    background: #faf8f5;
+    border: 1px solid #e2dbd0;
+    color: #57534e;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .chip:hover {
+    background: #efeae1;
+    color: #1c1917;
+  }
+
+  .chip.active {
+    background: #9e6b55;
+    border-color: #835440;
+    color: #ffffff;
+  }
+
+  input#customDetail {
+    flex: 1;
+    min-width: 115px;
+    height: 23px;
+    padding: 0 7px;
+    font-size: 11px;
+    border: 1px solid #ded7cb;
+    border-radius: 6px;
+    background: #fff;
+    color: #1c1917;
+    outline: none;
+  }
+
+  input#customDetail:focus {
+    border-color: #9e6b55;
+  }
+
+  /* Unmapped Building Bar + Save Rule */
   .manual-bar {
     display: none;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 8px;
     align-items: center;
+    flex-wrap: wrap;
     background: #fdf6ec;
     border: 1px solid #ead4b7;
-    padding: 5px 9px;
+    padding: 6px 9px;
     border-radius: 9px;
   }
 
@@ -132,6 +273,7 @@
 
   .manual-bar select {
     flex: 1;
+    min-width: 160px;
     padding: 4px 6px;
     border-radius: 6px;
     border: 1px solid #dfc29e;
@@ -139,6 +281,22 @@
     color: #292524;
     font-size: 11.5px;
     outline: none;
+  }
+
+  .save-rule-btn {
+    background: #9e6b55;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .save-rule-btn:hover {
+    background: #835440;
   }
 
   /* Groups & Grids */
@@ -157,6 +315,8 @@
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: #78716c;
+    display: flex;
+    justify-content: space-between;
   }
 
   .grid {
@@ -165,8 +325,10 @@
     gap: 5px;
   }
 
-  /* Aesthetic Botanical & Earth Preset Buttons */
   button.preset {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     text-align: left;
     padding: 6px 8px;
     border-radius: 8px;
@@ -175,11 +337,25 @@
     font-size: 11.5px;
     font-weight: 500;
     line-height: 1.2;
+    overflow: hidden;
+    transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(41, 37, 36, 0.02);
+  }
+
+  button.preset span.lbl {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 1px 2px rgba(41, 37, 36, 0.02);
+  }
+
+  .kbd-hint {
+    font-size: 9.5px;
+    font-weight: 700;
+    opacity: 0.55;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
   }
 
   button.preset:hover {
@@ -191,7 +367,6 @@
     transform: scale(0.985);
   }
 
-  /* 1. Sage Mist (Resident Movement) */
   .res {
     background: #f1f6f3;
     border-color: #d2e2d8;
@@ -202,7 +377,6 @@
     border-color: #b7d0c1;
   }
 
-  /* 2. Dusty Lavender / Periwinkle (Visitor / Staff) */
   .stf {
     background: #f3f2f8;
     border-color: #dad6eb;
@@ -213,7 +387,6 @@
     border-color: #c3bddc;
   }
 
-  /* 3. Warm Terracotta / Peach Sand (Off-Site Movement) */
   .off {
     background: #fbf3ee;
     border-color: #ebd5c8;
@@ -224,16 +397,16 @@
     border-color: #dec0ae;
   }
 
-  /* Copied Banner */
+  /* Copied Banner + Google Form Button */
   .copied-box {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     background: #f1f6f3;
     border: 1px solid #b7d0c1;
     color: #2c4a3e;
-    padding: 6px 10px;
+    padding: 6px 9px;
     border-radius: 9px;
     margin-top: 9px;
     font-size: 11.5px;
@@ -245,6 +418,13 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .copied-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .copied-box button {
@@ -252,16 +432,83 @@
     color: #fff;
     border: none;
     border-radius: 6px;
-    padding: 3px 9px;
+    padding: 4px 8px;
     cursor: pointer;
     font-size: 11px;
     font-weight: 600;
-    flex-shrink: 0;
     transition: background 0.15s;
   }
 
   .copied-box button:hover {
     background: #355447;
+  }
+
+  .copied-box button.form-btn {
+    background: #3f3863;
+  }
+
+  .copied-box button.form-btn:hover {
+    background: #2f294d;
+  }
+
+  /* Recent Shift Logs Drawer */
+  .history-wrap {
+    margin-top: 8px;
+    border-top: 1px solid #efeae1;
+    padding-top: 6px;
+  }
+
+  .history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #78716c;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .history-list {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #faf8f5;
+    border: 1px solid #e7e2d8;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: #44403c;
+  }
+
+  .hist-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hist-item button {
+    background: #efeae1;
+    border: none;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #292524;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .hist-item button:hover {
+    background: #e2dbd0;
   }
 
   /* Lock Screen Card */
@@ -378,27 +625,92 @@
       <span class="status-dot"></span>
       <span class="app-title">Avenue Living – Teams Log Formatter</span>
     </div>
-    <button class="lock-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+    <div class="header-actions">
+      <button class="hdr-btn" onclick="toggleProfile()" title="Set CRO Name, Emp ID & Staff for Google Form">👤 Form ID</button>
+      <button class="hdr-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+    </div>
   </div>
+
+  <!-- Collapsible Form Profile Bar -->
+  <div class="profile-bar" id="profileBar">
+    <input type="text" id="profCro" placeholder="CRO Name" />
+    <input type="text" id="profEmp" placeholder="Emp ID" style="max-width:85px;" />
+    <input type="text" id="profStaff" placeholder="Staff (90A)" style="max-width:85px;" />
+    <button onclick="saveProfile()">Save</button>
+  </div>
+
   <div class="top-row">
-    <input type="text" id="rawInput" placeholder="Paste Ring alert (e.g. APPFEXTEAST500086 • Sunday, Nov 29, 02:05)" />
+    <input type="text" id="rawInput" placeholder="Paste Ring alert or tap Paste button →" />
+    <button class="paste-btn" onclick="pasteFromClipboard()" title="Read clipboard automatically">📋 Paste</button>
   </div>
+
+  <div class="sub-controls">
+    <div class="detected-pill" id="detectedPill">
+      <span id="detectedText"></span>
+      <span id="detectedTime" style="font-weight:700;color:#2c4a3e;"></span>
+    </div>
+    <div class="chips-row" id="chipsRow">
+      <button type="button" class="chip" data-loc="Main Entrance">Main Entrance</button>
+      <button type="button" class="chip" data-loc="Lobby">Lobby</button>
+      <button type="button" class="chip" data-loc="Hallway">Hallway</button>
+      <button type="button" class="chip" data-loc="Parkade">Parkade</button>
+      <button type="button" class="chip" data-loc="Laundry Room">Laundry</button>
+      <input type="text" id="customDetail" placeholder="+ Unit / detail..." />
+    </div>
+  </div>
+
   <div class="manual-bar" id="manualBar">
-    <span>Unmapped Tag — Building:</span>
+    <span>Unmapped Tag:</span>
     <select id="bldgSelect"></select>
+    <button type="button" class="save-rule-btn" onclick="saveCustomTagRule()">+ Save Tag Rule</button>
   </div>
-  <div class="group"><h3>Resident Movement</h3><div class="grid" id="grid-res"></div></div>
-  <div class="group"><h3>Visitor / Staff on Site</h3><div class="grid" id="grid-stf"></div></div>
+
+  <div class="group">
+    <h3><span>Resident Movement</span><span style="font-weight:500;opacity:.75;">Keys 1–8</span></h3>
+    <div class="grid" id="grid-res"></div>
+  </div>
+  <div class="group">
+    <h3><span>Visitor / Staff on Site</span><span style="font-weight:500;opacity:.75;">Key 9</span></h3>
+    <div class="grid" id="grid-stf"></div>
+  </div>
   <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
+
   <div class="copied-box" id="copiedBox" style="display:none;">
     <span id="copiedText"></span>
-    <button onclick="copyLast()">Copy</button>
+    <div class="copied-actions">
+      <button onclick="copyLast()">Copy</button>
+      <button class="form-btn" onclick="openPrefilledForm()" title="Open Avenue Living Google Form pre-filled">Form ↗</button>
+    </div>
+  </div>
+
+  <div class="history-wrap" id="historyWrap" style="display:none;">
+    <div class="history-head" onclick="toggleHistory()">
+      <span id="historyTitle">Recent Shift Logs (0)</span>
+      <span id="historyArrow">▾ Show</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
   </div>
 </div>
 
 <script>
 const ACCESS_PIN = "9865";
 const STORAGE_KEY = "al_teams_unlocked_v1";
+const CUSTOM_RULES_KEY = "al_custom_tag_rules_v1";
+const HISTORY_KEY = "al_shift_history_v1";
+
+const FORM_ID = "1FAIpQLScYoonvPgt49zSwoBdZDQddyvN8h-slPCFlwowLcvyFnksFwQ";
+const FORM_ENTRIES = {
+  cro: "entry.288538840",
+  staff: "entry.758514764",
+  emp: "entry.2049282872",
+  doc: "entry.1214780893",
+  codes: "entry.683122914",
+  act: "entry.1213937880",
+  bname: "entry.862358152",
+  baddr: "entry.1950886056",
+  tag: "entry.2092637792",
+  notes: "entry.1203880716"
+};
 
 const lockScreen = document.getElementById("lockScreen");
 const appWrap = document.getElementById("appWrap");
@@ -408,6 +720,8 @@ const pinErr = document.getElementById("pinErr");
 function showUnlocked() {
   lockScreen.style.display = "none";
   appWrap.style.display = "block";
+  loadProfileFields();
+  renderHistory();
   setTimeout(() => document.getElementById("rawInput").focus(), 30);
 }
 
@@ -444,21 +758,45 @@ function lockApp() {
   appWrap.style.display = "none";
 })();
 
+/* Profile Management for Google Form */
+function loadProfileFields() {
+  try {
+    document.getElementById("profCro").value = localStorage.getItem("al_cro") || "";
+    document.getElementById("profEmp").value = localStorage.getItem("al_emp") || "";
+    document.getElementById("profStaff").value = localStorage.getItem("al_staff") || "90A";
+  } catch (_) {}
+}
+
+function toggleProfile() {
+  const bar = document.getElementById("profileBar");
+  bar.style.display = bar.style.display === "flex" ? "none" : "flex";
+}
+
+function saveProfile() {
+  try {
+    localStorage.setItem("al_cro", document.getElementById("profCro").value.trim());
+    localStorage.setItem("al_emp", document.getElementById("profEmp").value.trim());
+    localStorage.setItem("al_staff", document.getElementById("profStaff").value.trim() || "90A");
+  } catch (_) {}
+  document.getElementById("profileBar").style.display = "none";
+}
+
+/* Normalized Building Directory (Trimmed, zero trailing spaces) */
 const BUILDINGS = [
-  { id: "APPA", bldg: "Applewood Village Building A ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
-  { id: "APPB", bldg: "Applewood Village Building B ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
-  { id: "APPF", bldg: "Applewood Village Building F ", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
-  { id: "CNA",  bldg: "Canada West Courts A ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
-  { id: "CNB",  bldg: "Canada West Courts B ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
-  { id: "CNC",  bldg: "Canada West Courts C ", addr: "7315 Yellowhead Trail, Edmonton, AB" },
-  { id: "RDPN", bldg: "Reid Park Estates - North Building ", addr: " 121 Clancy Drive, Saskatoon, SK, S7M 5J9" },
-  { id: "RPDE", bldg: "Reid Park Estates - East Building ", addr: " 422 Fairmont Drive, Saskatoon, SK S7M 4P1" },
-  { id: "RDPW", bldg: "Reid Park Estates - West Building ", addr: " 311 Pendygrasse road, Saskatoon, SK S7M 5J7" },
-  { id: "ANG",  bldg: "Angela Dawn ", addr: " 125 Ave O South, Saskatoon, SK" },
-  { id: "ASH",  bldg: "Ashford Manor ", addr: " 510 Avenue X South, Saskatoon, SK" },
-  { id: "LDS",  bldg: "Lady Smith ", addr: " 202 Ave V South, Saskatoon, SK" },
-  { id: "WST",  bldg: "West Ridge ", addr: " 208 Ave V South, Saskatoon, SK" },
-  { id: "MYF",  bldg: "Mayfair Manor ", addr: " 407 5 Ave SE , AB T1A 8C2" },
+  { id: "APPA", bldg: "Applewood Village Building A", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "APPB", bldg: "Applewood Village Building B", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "APPF", bldg: "Applewood Village Building F", addr: "3805 Marlborough Dr NE, Calgary, AB T2A 5M1" },
+  { id: "CNA",  bldg: "Canada West Courts A", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "CNB",  bldg: "Canada West Courts B", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "CNC",  bldg: "Canada West Courts C", addr: "7315 Yellowhead Trail, Edmonton, AB" },
+  { id: "RDPN", bldg: "Reid Park Estates - North Building", addr: "121 Clancy Drive, Saskatoon, SK, S7M 5J9" },
+  { id: "RPDE", bldg: "Reid Park Estates - East Building", addr: "422 Fairmont Drive, Saskatoon, SK S7M 4P1" },
+  { id: "RDPW", bldg: "Reid Park Estates - West Building", addr: "311 Pendygrasse road, Saskatoon, SK S7M 5J7" },
+  { id: "ANG",  bldg: "Angela Dawn", addr: "125 Ave O South, Saskatoon, SK" },
+  { id: "ASH",  bldg: "Ashford Manor", addr: "510 Avenue X South, Saskatoon, SK" },
+  { id: "LDS",  bldg: "Lady Smith", addr: "202 Ave V South, Saskatoon, SK" },
+  { id: "WST",  bldg: "West Ridge", addr: "208 Ave V South, Saskatoon, SK" },
+  { id: "MYF",  bldg: "Mayfair Manor", addr: "407 5 Ave SE, AB T1A 8C2" },
   { id: "MRD",  bldg: "Meredith Road Apartments", addr: "650 Meredith Road NE Calgary AB" },
   { id: "TST",  bldg: "The Stanley (Granville House)", addr: "510 21 Ave SW Calgary AB" },
   { id: "GLMA", bldg: "Glenmore Gardens - Tower A (2127)", addr: "2105 90 Ave SW Calgary AB" },
@@ -481,38 +819,56 @@ const PREFIX_RULES = [
 ];
 
 const PRESETS = [
-  ["grid-res", "res", "Resident entered the building"],
-  ["grid-res", "res", "Resident left the building"],
-  ["grid-res", "res", "Resident movement inside the building"],
-  ["grid-res", "res", "Resident movement outside the building"],
-  ["grid-res", "res", "Resident using laundry machine"],
-  ["grid-res", "res", "Residents kids playing inside the building"],
-  ["grid-res", "res", "Resident lets another resident inside the building"],
-  ["grid-res", "res", "Resident seen in the hallway area"],
-  ["grid-stf", "stf", "Staff entered the building"],
-  ["grid-stf", "stf", "Staff movement inside the building"],
-  ["grid-stf", "stf", "Staff left the building"],
-  ["grid-stf", "stf", "Staff movement outside the building"],
-  ["grid-stf", "stf", "Staff was seen working inside the building"],
-  ["grid-stf", "stf", "Staff was seen working outside the building"],
-  ["grid-stf", "stf", "Staff was seen inside the laundry room"],
-  ["grid-stf", "stf", "Delivery person on site"],
-  ["grid-off", "off", "Unknown people walk off the site"],
-  ["grid-off", "off", "A person cycles off the site"],
-  ["grid-off", "off", "A person passed by the site"],
-  ["grid-off", "off", "A car drove past the site"],
-  ["grid-off", "off", "A vehicle drove past the site"],
-  ["grid-off", "off", "A car halts in the parking area"],
-  ["grid-off", "off", "A car left the parking area"]
+  ["grid-res", "res", "Resident Movement", "Resident entered the building"],
+  ["grid-res", "res", "Resident Movement", "Resident left the building"],
+  ["grid-res", "res", "Resident Movement", "Resident movement inside the building"],
+  ["grid-res", "res", "Resident Movement", "Resident movement outside the building"],
+  ["grid-res", "res", "Resident Movement", "Resident using laundry machine"],
+  ["grid-res", "res", "Resident Movement", "Residents kids playing inside the building"],
+  ["grid-res", "res", "Resident Movement", "Resident lets another resident inside the building"],
+  ["grid-res", "res", "Resident Movement", "Resident seen in the hallway area"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff entered the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff movement inside the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff left the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff movement outside the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff was seen working inside the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff was seen working outside the building"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Staff was seen inside the laundry room"],
+  ["grid-stf", "stf", "Visitor/Staff on Site", "Delivery person on site"],
+  ["grid-off", "off", "New Movement off site", "Unknown people walk off the site"],
+  ["grid-off", "off", "New Movement off site", "A person cycles off the site"],
+  ["grid-off", "off", "New Movement off site", "A person passed by the site"],
+  ["grid-off", "off", "New Movement off site", "A car drove past the site"],
+  ["grid-off", "off", "New Movement off site", "A vehicle drove past the site"],
+  ["grid-off", "off", "New Movement off site", "A car halts in the parking area"],
+  ["grid-off", "off", "New Movement off site", "A car left the parking area"]
 ];
 
 const bldgSelect = document.getElementById("bldgSelect");
 BUILDINGS.forEach(b => {
   const opt = document.createElement("option");
   opt.value = b.id;
-  opt.textContent = `${b.bldg.trim()} — ${b.addr.trim()}`;
+  opt.textContent = `${b.bldg} — ${b.addr}`;
   bldgSelect.appendChild(opt);
 });
+
+function getCustomRules() {
+  try {
+    return JSON.parse(localStorage.getItem(CUSTOM_RULES_KEY) || "{}");
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveCustomTagRule() {
+  const parsed = parseAlert(rawInput.value);
+  if (!parsed || !parsed.camTag) return;
+  const chosenBldgId = bldgSelect.value;
+  const rules = getCustomRules();
+  rules[parsed.camTag] = chosenBldgId;
+  try { localStorage.setItem(CUSTOM_RULES_KEY, JSON.stringify(rules)); } catch (_) {}
+  updateStatus();
+}
 
 function to12h(text) {
   const m = text.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
@@ -525,6 +881,10 @@ function to12h(text) {
 }
 
 function resolveBuilding(camTag) {
+  const customRules = getCustomRules();
+  if (customRules[camTag]) {
+    return BUILDINGS.find(b => b.id === customRules[camTag]) || null;
+  }
   const exKey = Object.keys(EXACT_TAGS).find(k => camTag === k || camTag.startsWith(k));
   if (exKey) return BUILDINGS.find(b => b.id === EXACT_TAGS[exKey]);
   if (camTag.startsWith("GLM")) {
@@ -550,16 +910,75 @@ function parseAlert(raw) {
 
 const rawInput = document.getElementById("rawInput");
 const manualBar = document.getElementById("manualBar");
+const detectedPill = document.getElementById("detectedPill");
+const detectedText = document.getElementById("detectedText");
+const detectedTime = document.getElementById("detectedTime");
 const copiedBox = document.getElementById("copiedBox");
 const copiedText = document.getElementById("copiedText");
+const customDetail = document.getElementById("customDetail");
+
+let selectedChip = "";
 let lastOutput = "";
+let lastLogPayload = null;
+const presetButtons = [];
+
+/* Location Chip Toggle */
+document.querySelectorAll("#chipsRow .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    if (chip.classList.contains("active")) {
+      chip.classList.remove("active");
+      selectedChip = "";
+    } else {
+      document.querySelectorAll("#chipsRow .chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      selectedChip = chip.dataset.loc;
+    }
+  });
+});
+
+function clearLocationModifiers() {
+  selectedChip = "";
+  customDetail.value = "";
+  document.querySelectorAll("#chipsRow .chip").forEach(c => c.classList.remove("active"));
+}
+
+function normalizePastedText(text) {
+  if (!text) return "";
+  if (/[\r\n]/.test(text)) {
+    const lines = text.split(/[\r\n•]+/).map(s => s.trim()).filter(Boolean);
+    return lines.length >= 2 ? `${lines[0]} • ${lines[lines.length - 1]}` : text.trim();
+  }
+  return text.trim();
+}
+
+async function pasteFromClipboard() {
+  try {
+    const clip = await navigator.clipboard.readText();
+    if (clip && clip.trim()) {
+      rawInput.value = normalizePastedText(clip);
+      updateStatus();
+      rawInput.focus();
+    }
+  } catch (_) {
+    rawInput.focus();
+  }
+}
 
 function updateStatus() {
   const parsed = parseAlert(rawInput.value);
-  if (!parsed || parsed.matched) {
+  if (!parsed) {
     manualBar.style.display = "none";
+    detectedPill.style.display = "none";
+    return;
+  }
+  detectedPill.style.display = "flex";
+  detectedTime.textContent = `@ ${parsed.timeStr}`;
+  if (parsed.matched) {
+    manualBar.style.display = "none";
+    detectedText.textContent = `✓ ${parsed.camTag} → ${parsed.matched.bldg}`;
   } else {
     manualBar.style.display = "flex";
+    detectedText.textContent = `⚠ ${parsed.camTag} (Select building below)`;
   }
 }
 
@@ -567,8 +986,7 @@ rawInput.addEventListener("paste", e => {
   const pasted = (e.clipboardData || window.clipboardData)?.getData("text");
   if (pasted && /[\r\n]/.test(pasted)) {
     e.preventDefault();
-    const lines = pasted.split(/[\r\n•]+/).map(s => s.trim()).filter(Boolean);
-    rawInput.value = lines.length >= 2 ? `${lines[0]} • ${lines[lines.length - 1]}` : pasted.trim();
+    rawInput.value = normalizePastedText(pasted);
     updateStatus();
   }
 });
@@ -577,25 +995,125 @@ rawInput.addEventListener("input", updateStatus);
 
 function copyText(str) {
   lastOutput = str;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str).catch(() => fallbackCopy(str));
+  } else {
+    fallbackCopy(str);
+  }
+  copiedText.textContent = "Copied: " + str;
+  copiedBox.style.display = "flex";
+}
+
+function fallbackCopy(str) {
   const ta = document.createElement("textarea");
   ta.value = str;
   document.body.appendChild(ta);
   ta.select();
   document.execCommand("copy");
   ta.remove();
-  copiedText.textContent = "Copied: " + str;
-  copiedBox.style.display = "flex";
 }
 
 function copyLast() {
   if (lastOutput) copyText(lastOutput);
 }
 
-PRESETS.forEach(([gridId, cls, label]) => {
+/* Shift Log History (Last 10) */
+function addToHistory(line) {
+  try {
+    const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    list.unshift(line);
+    const trimmed = list.slice(0, 10);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+    renderHistory();
+  } catch (_) {}
+}
+
+function renderHistory() {
+  try {
+    const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    const wrap = document.getElementById("historyWrap");
+    const container = document.getElementById("historyList");
+    const title = document.getElementById("historyTitle");
+    if (!list.length) {
+      wrap.style.display = "none";
+      return;
+    }
+    wrap.style.display = "block";
+    title.textContent = `Recent Shift Logs (${list.length})`;
+    container.innerHTML = "";
+    list.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "hist-item";
+      const sp = document.createElement("span");
+      sp.textContent = item;
+      sp.title = item;
+      const btn = document.createElement("button");
+      btn.textContent = "Copy";
+      btn.onclick = () => copyText(item);
+      row.appendChild(sp);
+      row.appendChild(btn);
+      container.appendChild(row);
+    });
+  } catch (_) {}
+}
+
+function toggleHistory() {
+  const list = document.getElementById("historyList");
+  const arrow = document.getElementById("historyArrow");
+  const isOpen = list.style.display === "flex";
+  list.style.display = isOpen ? "none" : "flex";
+  arrow.textContent = isOpen ? "▾ Show" : "▴ Hide";
+}
+
+/* Direct Pre-Filled Google Form Launch */
+function openPrefilledForm() {
+  if (!lastLogPayload) return;
+  let cro = "", emp = "", staff = "90A";
+  try {
+    cro = localStorage.getItem("al_cro") || "";
+    emp = localStorage.getItem("al_emp") || "";
+    staff = localStorage.getItem("al_staff") || "90A";
+  } catch (_) {}
+
+  if (!cro || !emp) {
+    document.getElementById("profileBar").style.display = "flex";
+    document.getElementById("profCro").focus();
+    return;
+  }
+
+  const u = new URL(`https://docs.google.com/forms/d/e/${FORM_ID}/viewform`);
+  u.searchParams.set("usp", "pp_url");
+  u.searchParams.set(FORM_ENTRIES.cro, cro);
+  u.searchParams.set(FORM_ENTRIES.staff, staff);
+  u.searchParams.set(FORM_ENTRIES.emp, emp);
+  u.searchParams.set(FORM_ENTRIES.doc, "Activity Logs");
+  u.searchParams.set(FORM_ENTRIES.codes, "Code 1");
+  u.searchParams.set(FORM_ENTRIES.act, lastLogPayload.actType);
+  u.searchParams.set(FORM_ENTRIES.bname, lastLogPayload.bldg);
+  u.searchParams.set(FORM_ENTRIES.baddr, lastLogPayload.addr);
+  u.searchParams.set(FORM_ENTRIES.tag, lastLogPayload.camTag);
+  u.searchParams.set(FORM_ENTRIES.notes, lastLogPayload.notes);
+  window.open(u.toString(), "_blank");
+}
+
+/* Build Preset Buttons with Keyboard Shortcuts (1-9) */
+PRESETS.forEach(([gridId, cls, actType, label], idx) => {
   const btn = document.createElement("button");
   btn.className = `preset ${cls}`;
-  btn.textContent = label;
   btn.title = label;
+
+  if (idx < 9) {
+    const kbd = document.createElement("span");
+    kbd.className = "kbd-hint";
+    kbd.textContent = String(idx + 1);
+    btn.appendChild(kbd);
+  }
+
+  const lblSpan = document.createElement("span");
+  lblSpan.className = "lbl";
+  lblSpan.textContent = label;
+  btn.appendChild(lblSpan);
+
   btn.onclick = () => {
     const parsed = parseAlert(rawInput.value);
     if (!parsed) {
@@ -603,13 +1121,44 @@ PRESETS.forEach(([gridId, cls, label]) => {
       return;
     }
     const bObj = parsed.matched || BUILDINGS.find(b => b.id === bldgSelect.value);
-    const finalLine = `${parsed.camTag}-${bObj.bldg}-${bObj.addr}-${label.trim()} @${parsed.timeStr}`;
+    const extras = [selectedChip, customDetail.value.trim()].filter(Boolean);
+    const detailSuffix = extras.length ? ` (${extras.join(" - ")})` : "";
+    const noteBody = `${label.trim()}${detailSuffix} @${parsed.timeStr}`;
+    const finalLine = `${parsed.camTag}-${bObj.bldg.trim()}-${bObj.addr.trim()}-${noteBody}`;
+
+    lastLogPayload = {
+      camTag: parsed.camTag,
+      bldg: bObj.bldg.trim(),
+      addr: bObj.addr.trim(),
+      actType,
+      notes: `${label.trim()}${detailSuffix} @ ${parsed.timeStr}`
+    };
+
     copyText(finalLine);
+    addToHistory(finalLine);
     rawInput.value = "";
     manualBar.style.display = "none";
+    detectedPill.style.display = "none";
+    clearLocationModifiers();
     rawInput.focus();
   };
+
+  presetButtons.push(btn);
   document.getElementById(gridId).appendChild(btn);
+});
+
+/* Keyboard Shortcuts 1-9 when alert is loaded */
+document.addEventListener("keydown", e => {
+  if (appWrap.style.display === "none") return;
+  if (document.activeElement === customDetail || document.activeElement.closest("#profileBar")) return;
+  if (e.key >= "1" && e.key <= "9" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const parsed = parseAlert(rawInput.value);
+    if (parsed) {
+      e.preventDefault();
+      const targetBtn = presetButtons[parseInt(e.key, 10) - 1];
+      if (targetBtn) targetBtn.click();
+    }
+  }
 });
 </script>
 </body>
