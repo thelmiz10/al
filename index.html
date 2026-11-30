@@ -477,6 +477,123 @@
     background: #e2dbd0;
   }
 
+  /* Shift Break Mini-Game: Car Chase */
+  .game-section {
+    max-width: 560px;
+    margin: 12px auto 0;
+    background: rgba(255, 253, 250, 0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid #e7e2d8;
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: 0 10px 24px -6px rgba(41, 37, 36, 0.05);
+  }
+
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #57534e;
+  }
+
+  .game-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2c4a3e;
+  }
+
+  .game-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid #d6cfc2;
+    background: #262322;
+    touch-action: none;
+  }
+
+  canvas#chaseCanvas {
+    display: block;
+    width: 100%;
+    height: 170px;
+  }
+
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 25, 23, 0.68);
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #faf8f5;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .game-overlay p {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e7e2d8;
+  }
+
+  .game-start-btn {
+    background: linear-gradient(135deg, #9e6b55 0%, #835440 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .game-start-btn:hover {
+    opacity: 0.94;
+  }
+
+  .game-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 7px;
+    gap: 8px;
+  }
+
+  .steer-btn {
+    flex: 1;
+    height: 30px;
+    background: #f7f4ef;
+    border: 1px solid #dfd7c8;
+    border-radius: 8px;
+    color: #292524;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+  }
+
+  .steer-btn:active {
+    background: #e7dfd1;
+  }
+
+  .game-hint {
+    font-size: 10.5px;
+    color: #78716c;
+    white-space: nowrap;
+  }
+
   /* Lock Screen Card */
   .lock-card {
     max-width: 340px;
@@ -585,67 +702,92 @@
   <div class="pin-err" id="pinErr"></div>
 </div>
 
-<div class="wrap" id="appWrap" style="display:none;">
-  <div class="app-header">
-    <div class="app-title-wrap">
-      <span class="status-dot"></span>
-      <span class="app-title">Avenue Living – Teams Log Formatter</span>
+<div id="mainContent" style="display:none;">
+  <div class="wrap" id="appWrap">
+    <div class="app-header">
+      <div class="app-title-wrap">
+        <span class="status-dot"></span>
+        <span class="app-title">Avenue Living – Teams Log Formatter</span>
+      </div>
+      <div class="header-actions">
+        <button class="hdr-btn" onclick="toggleProfile()" title="Set CRO Name, Emp ID & Staff for Google Form">👤 Form ID</button>
+        <button class="hdr-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+      </div>
     </div>
-    <div class="header-actions">
-      <button class="hdr-btn" onclick="toggleProfile()" title="Set CRO Name, Emp ID & Staff for Google Form">👤 Form ID</button>
-      <button class="hdr-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+
+    <!-- Collapsible Form Profile Bar -->
+    <div class="profile-bar" id="profileBar">
+      <input type="text" id="profCro" placeholder="CRO Name" />
+      <input type="text" id="profEmp" placeholder="Emp ID" style="max-width:85px;" />
+      <input type="text" id="profStaff" placeholder="Staff (90A)" style="max-width:85px;" />
+      <button onclick="saveProfile()">Save</button>
+    </div>
+
+    <div class="top-row">
+      <input type="text" id="rawInput" placeholder="Tap here to auto-paste Ring alert..." />
+      <button class="clear-btn" onclick="clearInput()" title="Clear input">✕</button>
+      <button class="paste-btn" onclick="pasteFromClipboard(true)" title="Read clipboard">📋 Paste</button>
+    </div>
+
+    <div class="detected-pill" id="detectedPill">
+      <span id="detectedText"></span>
+      <span id="detectedTime" style="font-weight:700;color:#2c4a3e;"></span>
+    </div>
+
+    <div class="manual-bar" id="manualBar">
+      <span>Unmapped Tag:</span>
+      <select id="bldgSelect"></select>
+      <button type="button" class="save-rule-btn" onclick="saveCustomTagRule()">+ Save Tag Rule</button>
+    </div>
+
+    <div class="group">
+      <h3><span>Resident Movement</span><span style="font-weight:500;opacity:.75;">Keys 1–8</span></h3>
+      <div class="grid" id="grid-res"></div>
+    </div>
+    <div class="group">
+      <h3><span>Visitor / Staff on Site</span><span style="font-weight:500;opacity:.75;">Key 9</span></h3>
+      <div class="grid" id="grid-stf"></div>
+    </div>
+    <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
+
+    <div class="copied-box" id="copiedBox" style="display:none;">
+      <span id="copiedText"></span>
+      <div class="copied-actions">
+        <button onclick="copyLast()">Copy</button>
+        <button class="form-btn" onclick="openPrefilledForm()" title="Open Avenue Living Google Form pre-filled">Form ↗</button>
+      </div>
+    </div>
+
+    <div class="history-wrap" id="historyWrap" style="display:none;">
+      <div class="history-head" onclick="toggleHistory()">
+        <span id="historyTitle">Recent Shift Logs (0)</span>
+        <span id="historyArrow">▾ Show</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
     </div>
   </div>
 
-  <!-- Collapsible Form Profile Bar -->
-  <div class="profile-bar" id="profileBar">
-    <input type="text" id="profCro" placeholder="CRO Name" />
-    <input type="text" id="profEmp" placeholder="Emp ID" style="max-width:85px;" />
-    <input type="text" id="profStaff" placeholder="Staff (90A)" style="max-width:85px;" />
-    <button onclick="saveProfile()">Save</button>
-  </div>
-
-  <div class="top-row">
-    <input type="text" id="rawInput" placeholder="Tap here to auto-paste Ring alert..." />
-    <button class="clear-btn" onclick="clearInput()" title="Clear input">✕</button>
-    <button class="paste-btn" onclick="pasteFromClipboard(true)" title="Read clipboard">📋 Paste</button>
-  </div>
-
-  <div class="detected-pill" id="detectedPill">
-    <span id="detectedText"></span>
-    <span id="detectedTime" style="font-weight:700;color:#2c4a3e;"></span>
-  </div>
-
-  <div class="manual-bar" id="manualBar">
-    <span>Unmapped Tag:</span>
-    <select id="bldgSelect"></select>
-    <button type="button" class="save-rule-btn" onclick="saveCustomTagRule()">+ Save Tag Rule</button>
-  </div>
-
-  <div class="group">
-    <h3><span>Resident Movement</span><span style="font-weight:500;opacity:.75;">Keys 1–8</span></h3>
-    <div class="grid" id="grid-res"></div>
-  </div>
-  <div class="group">
-    <h3><span>Visitor / Staff on Site</span><span style="font-weight:500;opacity:.75;">Key 9</span></h3>
-    <div class="grid" id="grid-stf"></div>
-  </div>
-  <div class="group"><h3>New Movement off site</h3><div class="grid" id="grid-off"></div></div>
-
-  <div class="copied-box" id="copiedBox" style="display:none;">
-    <span id="copiedText"></span>
-    <div class="copied-actions">
-      <button onclick="copyLast()">Copy</button>
-      <button class="form-btn" onclick="openPrefilledForm()" title="Open Avenue Living Google Form pre-filled">Form ↗</button>
+  <!-- Car Chase Mini-Game Below Recent Shift Logs -->
+  <div class="game-section">
+    <div class="game-header">
+      <span>🚓 Night Patrol – Car Chase</span>
+      <div class="game-stats">
+        <span>Score: <b id="gameScore">0</b></span>
+        <span>Best: <b id="gameBest">0</b></span>
+      </div>
     </div>
-  </div>
-
-  <div class="history-wrap" id="historyWrap" style="display:none;">
-    <div class="history-head" onclick="toggleHistory()">
-      <span id="historyTitle">Recent Shift Logs (0)</span>
-      <span id="historyArrow">▾ Show</span>
+    <div class="game-canvas-wrap">
+      <canvas id="chaseCanvas" width="536" height="170"></canvas>
+      <div class="game-overlay" id="gameOverlay">
+        <p id="gameMsg">Evade the patrol cars &amp; dodge traffic!</p>
+        <button type="button" class="game-start-btn" onclick="startChaseGame()">▶ Start Chase</button>
+      </div>
     </div>
-    <div class="history-list" id="historyList"></div>
+    <div class="game-controls">
+      <button type="button" class="steer-btn" id="btnLeft">◀ Left</button>
+      <span class="game-hint">← / → or Tap Buttons</span>
+      <button type="button" class="steer-btn" id="btnRight">Right ▶</button>
+    </div>
   </div>
 </div>
 
@@ -670,15 +812,16 @@ const FORM_ENTRIES = {
 };
 
 const lockScreen = document.getElementById("lockScreen");
-const appWrap = document.getElementById("appWrap");
+const mainContent = document.getElementById("mainContent");
 const pinInput = document.getElementById("pinInput");
 const pinErr = document.getElementById("pinErr");
 
 function showUnlocked() {
   lockScreen.style.display = "none";
-  appWrap.style.display = "block";
+  mainContent.style.display = "block";
   loadProfileFields();
   renderHistory();
+  initChaseCanvas();
   setTimeout(() => document.getElementById("rawInput").focus(), 30);
 }
 
@@ -697,7 +840,8 @@ function unlockApp(e) {
 
 function lockApp() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-  appWrap.style.display = "none";
+  gameRunning = false;
+  mainContent.style.display = "none";
   lockScreen.style.display = "block";
   pinErr.textContent = "";
   pinInput.value = "";
@@ -712,7 +856,7 @@ function lockApp() {
     }
   } catch (_) {}
   lockScreen.style.display = "block";
-  appWrap.style.display = "none";
+  mainContent.style.display = "none";
 })();
 
 /* Profile Management for Google Form */
@@ -899,7 +1043,6 @@ async function pasteFromClipboard(force = false) {
     const clip = await navigator.clipboard.readText();
     if (!clip || !clip.trim()) return false;
     const normalized = normalizePastedText(clip);
-    // Avoid overwriting with the formatted output line we just copied
     if (normalized === lastOutput) return false;
     if (force || !rawInput.value.trim()) {
       const parsed = parseAlert(normalized);
@@ -913,28 +1056,22 @@ async function pasteFromClipboard(force = false) {
   return false;
 }
 
-/* 1. Auto-paste as soon as you tap or click the input box */
 rawInput.addEventListener("pointerdown", () => {
-  if (!rawInput.value.trim()) {
-    pasteFromClipboard(false);
-  }
+  if (!rawInput.value.trim()) pasteFromClipboard(false);
 });
 
 rawInput.addEventListener("focus", () => {
-  if (!rawInput.value.trim()) {
-    pasteFromClipboard(false);
-  }
+  if (!rawInput.value.trim()) pasteFromClipboard(false);
 });
 
-/* 2. Auto-paste when switching back from Ring tab/app */
 window.addEventListener("focus", () => {
-  if (appWrap.style.display !== "none" && !rawInput.value.trim()) {
+  if (mainContent.style.display !== "none" && !rawInput.value.trim()) {
     pasteFromClipboard(false);
   }
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && appWrap.style.display !== "none" && !rawInput.value.trim()) {
+  if (document.visibilityState === "visible" && mainContent.style.display !== "none" && !rawInput.value.trim()) {
     pasteFromClipboard(false);
   }
 });
@@ -1071,7 +1208,7 @@ function openPrefilledForm() {
   window.open(u.toString(), "_blank");
 }
 
-/* Build Preset Buttons (auto-pastes if box is empty when clicked) */
+/* Build Preset Buttons */
 PRESETS.forEach(([gridId, cls, actType, label], idx) => {
   const btn = document.createElement("button");
   btn.className = `preset ${cls}`;
@@ -1121,9 +1258,225 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
   document.getElementById(gridId).appendChild(btn);
 });
 
-/* Keyboard Shortcuts 1-9 when alert is loaded */
+/* =========================================================
+   CAR CHASE MINI-GAME (Night Patrol)
+   ========================================================= */
+const canvas = document.getElementById("chaseCanvas");
+const ctx = canvas.getContext("2d");
+const gameOverlay = document.getElementById("gameOverlay");
+const gameMsg = document.getElementById("gameMsg");
+const scoreEl = document.getElementById("gameScore");
+const bestEl = document.getElementById("gameBest");
+
+const GAME_BEST_KEY = "al_chase_best_v1";
+let gameBest = 0;
+try { gameBest = parseInt(localStorage.getItem(GAME_BEST_KEY) || "0", 10) || 0; } catch (_) {}
+bestEl.textContent = gameBest;
+
+let gameRunning = false;
+let gameScore = 0;
+let roadOffset = 0;
+let sirenTick = 0;
+let player = { x: 254, y: 102, w: 26, h: 42, speed: 4.4 };
+let obstacles = [];
+let spawnTimer = 0;
+let keysDown = { left: false, right: false };
+
+function initChaseCanvas() {
+  drawChaseScene();
+}
+
+function startChaseGame() {
+  gameRunning = true;
+  gameScore = 0;
+  scoreEl.textContent = "0";
+  player.x = canvas.width / 2 - player.w / 2;
+  obstacles = [];
+  spawnTimer = 0;
+  gameOverlay.style.display = "none";
+  requestAnimationFrame(chaseLoop);
+}
+
+function endChaseGame() {
+  gameRunning = false;
+  if (gameScore > gameBest) {
+    gameBest = gameScore;
+    bestEl.textContent = gameBest;
+    try { localStorage.setItem(GAME_BEST_KEY, String(gameBest)); } catch (_) {}
+  }
+  gameMsg.textContent = `Busted! Final Score: ${gameScore}`;
+  gameOverlay.querySelector("button").textContent = "↻ Chase Again";
+  gameOverlay.style.display = "flex";
+}
+
+function spawnObstacle() {
+  const roadLeft = 95;
+  const roadRight = canvas.width - 95;
+  const lanes = 4;
+  const laneW = (roadRight - roadLeft) / lanes;
+  const lane = Math.floor(Math.random() * lanes);
+  const w = 25;
+  const h = 40;
+  const x = roadLeft + lane * laneW + (laneW - w) / 2;
+  const isPolice = Math.random() < 0.45;
+  const baseSpd = 2.4 + Math.min(3.2, gameScore / 450);
+  obstacles.push({
+    x,
+    y: -h,
+    w,
+    h,
+    spd: isPolice ? baseSpd + 0.8 : baseSpd,
+    type: isPolice ? "police" : "civilian",
+    color: ["#d6cfc2", "#94a3b8", "#d97706", "#5c8374"][Math.floor(Math.random() * 4)]
+  });
+}
+
+function drawCar(x, y, w, h, bodyColor, isPlayer, isPolice) {
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.roundRect(x + 2, y + 3, w, h, 5);
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = bodyColor;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 5);
+  ctx.fill();
+
+  // Windshield & Rear Glass
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(x + 4, y + 8, w - 8, 9);
+  ctx.fillRect(x + 5, y + h - 13, w - 10, 6);
+
+  // Headlights
+  ctx.fillStyle = "#fef08a";
+  ctx.fillRect(x + 3, y + 1, 5, 2.5);
+  ctx.fillRect(x + w - 8, y + 1, 5, 2.5);
+
+  // Police Lightbar
+  if (isPolice) {
+    const flash = Math.floor(sirenTick / 8) % 2 === 0;
+    ctx.fillStyle = flash ? "#ef4444" : "#3b82f6";
+    ctx.fillRect(x + 4, y + 19, (w - 8) / 2, 3.5);
+    ctx.fillStyle = flash ? "#3b82f6" : "#ef4444";
+    ctx.fillRect(x + 4 + (w - 8) / 2, y + 19, (w - 8) / 2, 3.5);
+  }
+}
+
+function drawChaseScene() {
+  const W = canvas.width;
+  const H = canvas.height;
+  const roadLeft = 95;
+  const roadW = W - 190;
+
+  // Roadside terrain
+  ctx.fillStyle = "#2b332e";
+  ctx.fillRect(0, 0, W, H);
+
+  // Asphalt road
+  ctx.fillStyle = "#292524";
+  ctx.fillRect(roadLeft, 0, roadW, H);
+
+  // Road edges
+  ctx.fillStyle = "#e7e2d8";
+  ctx.fillRect(roadLeft, 0, 3, H);
+  ctx.fillRect(roadLeft + roadW - 3, 0, 3, H);
+
+  // Dashed lane dividers
+  ctx.fillStyle = "rgba(231, 226, 216, 0.35)";
+  const laneW = roadW / 4;
+  for (let l = 1; l < 4; l++) {
+    const lx = roadLeft + l * laneW - 1.5;
+    for (let y = (roadOffset % 28) - 28; y < H; y += 28) {
+      ctx.fillRect(lx, y, 3, 14);
+    }
+  }
+
+  // Obstacles
+  obstacles.forEach(o => {
+    drawCar(o.x, o.y, o.w, o.h, o.type === "police" ? "#1c1917" : o.color, false, o.type === "police");
+  });
+
+  // Player Getaway Car
+  drawCar(player.x, player.y, player.w, player.h, "#c2410c", true, false);
+
+  // Chasing Patrol Car at Bottom Edge
+  const chaserX = player.x + Math.sin(sirenTick * 0.08) * 14;
+  drawCar(chaserX, H - 18, 26, 36, "#18181b", false, true);
+}
+
+function chaseLoop() {
+  if (!gameRunning) return;
+  sirenTick++;
+  const speed = 3.2 + Math.min(3.5, gameScore / 450);
+  roadOffset += speed;
+  gameScore++;
+  if (gameScore % 5 === 0) scoreEl.textContent = gameScore;
+
+  const roadLeft = 100;
+  const roadRight = canvas.width - 100 - player.w;
+  if (keysDown.left) player.x = Math.max(roadLeft, player.x - player.speed);
+  if (keysDown.right) player.x = Math.min(roadRight, player.x + player.speed);
+
+  spawnTimer++;
+  const spawnInterval = Math.max(24, 54 - Math.floor(gameScore / 80));
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer = 0;
+    spawnObstacle();
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.y += o.spd;
+    // Collision check with slight forgiveness margin
+    if (
+      player.x + 3 < o.x + o.w - 3 &&
+      player.x + player.w - 3 > o.x + 3 &&
+      player.y + 3 < o.y + o.h - 3 &&
+      player.y + player.h - 3 > o.y + 3
+    ) {
+      drawChaseScene();
+      endChaseGame();
+      return;
+    }
+    if (o.y > canvas.height + 20) obstacles.splice(i, 1);
+  }
+
+  drawChaseScene();
+  requestAnimationFrame(chaseLoop);
+}
+
+/* Touch / Mouse Steering Controls */
+const btnLeft = document.getElementById("btnLeft");
+const btnRight = document.getElementById("btnRight");
+btnLeft.addEventListener("pointerdown", () => { keysDown.left = true; });
+btnLeft.addEventListener("pointerup", () => { keysDown.left = false; });
+btnLeft.addEventListener("pointerleave", () => { keysDown.left = false; });
+btnRight.addEventListener("pointerdown", () => { keysDown.right = true; });
+btnRight.addEventListener("pointerup", () => { keysDown.right = false; });
+btnRight.addEventListener("pointerleave", () => { keysDown.right = false; });
+
+/* Drag/Tap directly on Canvas to steer */
+canvas.addEventListener("pointermove", e => {
+  if (!gameRunning || e.buttons === 0 && e.pointerType === "mouse") return;
+  const rect = canvas.getBoundingClientRect();
+  const relX = ((e.clientX - rect.left) / rect.width) * canvas.width;
+  player.x = Math.max(100, Math.min(canvas.width - 100 - player.w, relX - player.w / 2));
+});
+
+/* Keyboard Shortcuts (1-9 for logs, ArrowLeft/ArrowRight for Car Chase) */
 document.addEventListener("keydown", e => {
-  if (appWrap.style.display === "none") return;
+  if (mainContent.style.display === "none") return;
+
+  if (e.key === "ArrowLeft") {
+    keysDown.left = true;
+    if (gameRunning) e.preventDefault();
+  } else if (e.key === "ArrowRight") {
+    keysDown.right = true;
+    if (gameRunning) e.preventDefault();
+  }
+
   if (document.activeElement.closest("#profileBar")) return;
   if (e.key >= "1" && e.key <= "9" && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const parsed = parseAlert(rawInput.value);
@@ -1133,6 +1486,11 @@ document.addEventListener("keydown", e => {
       if (targetBtn) targetBtn.click();
     }
   }
+});
+
+document.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft") keysDown.left = false;
+  if (e.key === "ArrowRight") keysDown.right = false;
 });
 </script>
 </body>
