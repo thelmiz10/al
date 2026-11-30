@@ -477,7 +477,7 @@
     background: #e2dbd0;
   }
 
-  /* Shift Break Mini-Game: Car Chase */
+  /* Shift Break Mini-Game: Snake Eat */
   .game-section {
     max-width: 560px;
     margin: 12px auto 0;
@@ -515,20 +515,20 @@
     border-radius: 11px;
     overflow: hidden;
     border: 1px solid #d6cfc2;
-    background: #262322;
+    background: #f4f1ea;
     touch-action: none;
   }
 
-  canvas#chaseCanvas {
+  canvas#snakeCanvas {
     display: block;
     width: 100%;
-    height: 170px;
+    height: 196px;
   }
 
   .game-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(28, 25, 23, 0.68);
+    background: rgba(28, 25, 23, 0.64);
     backdrop-filter: blur(3px);
     display: flex;
     flex-direction: column;
@@ -547,7 +547,7 @@
   }
 
   .game-start-btn {
-    background: linear-gradient(135deg, #9e6b55 0%, #835440 100%);
+    background: linear-gradient(135deg, #5c8374 0%, #466d5d 100%);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -562,15 +562,21 @@
     opacity: 0.94;
   }
 
-  .game-controls {
+  .snake-controls {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     margin-top: 7px;
     gap: 8px;
   }
 
-  .steer-btn {
+  .dpad-row {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .dir-btn {
     flex: 1;
     height: 30px;
     background: #f7f4ef;
@@ -584,7 +590,7 @@
     transition: background 0.1s;
   }
 
-  .steer-btn:active {
+  .dir-btn:active {
     background: #e7dfd1;
   }
 
@@ -767,26 +773,30 @@
     </div>
   </div>
 
-  <!-- Car Chase Mini-Game Below Recent Shift Logs -->
+  <!-- Snake Eat Mini-Game Below Recent Shift Logs -->
   <div class="game-section">
     <div class="game-header">
-      <span>🚓 Night Patrol – Car Chase</span>
+      <span>🐍 Snake Eat</span>
       <div class="game-stats">
-        <span>Score: <b id="gameScore">0</b></span>
-        <span>Best: <b id="gameBest">0</b></span>
+        <span>Score: <b id="snakeScore">0</b></span>
+        <span>Best: <b id="snakeBest">0</b></span>
       </div>
     </div>
     <div class="game-canvas-wrap">
-      <canvas id="chaseCanvas" width="536" height="170"></canvas>
-      <div class="game-overlay" id="gameOverlay">
-        <p id="gameMsg">Evade the patrol cars &amp; dodge traffic!</p>
-        <button type="button" class="game-start-btn" onclick="startChaseGame()">▶ Start Chase</button>
+      <canvas id="snakeCanvas" width="532" height="196"></canvas>
+      <div class="game-overlay" id="snakeOverlay">
+        <p id="snakeMsg">Eat the apples &amp; grow without hitting walls or yourself!</p>
+        <button type="button" class="game-start-btn" onclick="startSnakeGame()">▶ Play Snake</button>
       </div>
     </div>
-    <div class="game-controls">
-      <button type="button" class="steer-btn" id="btnLeft">◀ Left</button>
-      <span class="game-hint">← / → or Tap Buttons</span>
-      <button type="button" class="steer-btn" id="btnRight">Right ▶</button>
+    <div class="snake-controls">
+      <div class="dpad-row">
+        <button type="button" class="dir-btn" onclick="setSnakeDir(-1,0)">◀</button>
+        <button type="button" class="dir-btn" onclick="setSnakeDir(0,-1)">▲</button>
+        <button type="button" class="dir-btn" onclick="setSnakeDir(0,1)">▼</button>
+        <button type="button" class="dir-btn" onclick="setSnakeDir(1,0)">▶</button>
+      </div>
+      <span class="game-hint">Arrows / WASD / Swipe</span>
     </div>
   </div>
 </div>
@@ -821,7 +831,7 @@ function showUnlocked() {
   mainContent.style.display = "block";
   loadProfileFields();
   renderHistory();
-  initChaseCanvas();
+  drawSnakeScene();
   setTimeout(() => document.getElementById("rawInput").focus(), 30);
 }
 
@@ -840,7 +850,8 @@ function unlockApp(e) {
 
 function lockApp() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-  gameRunning = false;
+  snakeRunning = false;
+  clearInterval(snakeTimer);
   mainContent.style.display = "none";
   lockScreen.style.display = "block";
   pinErr.textContent = "";
@@ -1259,222 +1270,194 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
 });
 
 /* =========================================================
-   CAR CHASE MINI-GAME (Night Patrol)
+   SNAKE EAT MINI-GAME
    ========================================================= */
-const canvas = document.getElementById("chaseCanvas");
-const ctx = canvas.getContext("2d");
-const gameOverlay = document.getElementById("gameOverlay");
-const gameMsg = document.getElementById("gameMsg");
-const scoreEl = document.getElementById("gameScore");
-const bestEl = document.getElementById("gameBest");
+const snakeCanvas = document.getElementById("snakeCanvas");
+const sctx = snakeCanvas.getContext("2d");
+const snakeOverlay = document.getElementById("snakeOverlay");
+const snakeMsg = document.getElementById("snakeMsg");
+const snakeScoreEl = document.getElementById("snakeScore");
+const snakeBestEl = document.getElementById("snakeBest");
 
-const GAME_BEST_KEY = "al_chase_best_v1";
-let gameBest = 0;
-try { gameBest = parseInt(localStorage.getItem(GAME_BEST_KEY) || "0", 10) || 0; } catch (_) {}
-bestEl.textContent = gameBest;
+const SNAKE_BEST_KEY = "al_snake_best_v1";
+let snakeBest = 0;
+try { snakeBest = parseInt(localStorage.getItem(SNAKE_BEST_KEY) || "0", 10) || 0; } catch (_) {}
+snakeBestEl.textContent = snakeBest;
 
-let gameRunning = false;
-let gameScore = 0;
-let roadOffset = 0;
-let sirenTick = 0;
-let player = { x: 254, y: 102, w: 26, h: 42, speed: 4.4 };
-let obstacles = [];
-let spawnTimer = 0;
-let keysDown = { left: false, right: false };
+const CELL = 14;
+const COLS = Math.floor(snakeCanvas.width / CELL);  // 38
+const ROWS = Math.floor(snakeCanvas.height / CELL); // 14
 
-function initChaseCanvas() {
-  drawChaseScene();
-}
+let snake = [];
+let dir = { x: 1, y: 0 };
+let nextDir = { x: 1, y: 0 };
+let food = { x: 20, y: 7 };
+let snakeScore = 0;
+let snakeRunning = false;
+let snakeTimer = null;
 
-function startChaseGame() {
-  gameRunning = true;
-  gameScore = 0;
-  scoreEl.textContent = "0";
-  player.x = canvas.width / 2 - player.w / 2;
-  obstacles = [];
-  spawnTimer = 0;
-  gameOverlay.style.display = "none";
-  requestAnimationFrame(chaseLoop);
-}
-
-function endChaseGame() {
-  gameRunning = false;
-  if (gameScore > gameBest) {
-    gameBest = gameScore;
-    bestEl.textContent = gameBest;
-    try { localStorage.setItem(GAME_BEST_KEY, String(gameBest)); } catch (_) {}
+function spawnFood() {
+  while (true) {
+    const fx = Math.floor(Math.random() * COLS);
+    const fy = Math.floor(Math.random() * ROWS);
+    if (!snake.some(seg => seg.x === fx && seg.y === fy)) {
+      food = { x: fx, y: fy };
+      break;
+    }
   }
-  gameMsg.textContent = `Busted! Final Score: ${gameScore}`;
-  gameOverlay.querySelector("button").textContent = "↻ Chase Again";
-  gameOverlay.style.display = "flex";
 }
 
-function spawnObstacle() {
-  const roadLeft = 95;
-  const roadRight = canvas.width - 95;
-  const lanes = 4;
-  const laneW = (roadRight - roadLeft) / lanes;
-  const lane = Math.floor(Math.random() * lanes);
-  const w = 25;
-  const h = 40;
-  const x = roadLeft + lane * laneW + (laneW - w) / 2;
-  const isPolice = Math.random() < 0.45;
-  const baseSpd = 2.4 + Math.min(3.2, gameScore / 450);
-  obstacles.push({
-    x,
-    y: -h,
-    w,
-    h,
-    spd: isPolice ? baseSpd + 0.8 : baseSpd,
-    type: isPolice ? "police" : "civilian",
-    color: ["#d6cfc2", "#94a3b8", "#d97706", "#5c8374"][Math.floor(Math.random() * 4)]
+function startSnakeGame() {
+  clearInterval(snakeTimer);
+  snake = [
+    { x: 10, y: 7 },
+    { x: 9, y: 7 },
+    { x: 8, y: 7 }
+  ];
+  dir = { x: 1, y: 0 };
+  nextDir = { x: 1, y: 0 };
+  snakeScore = 0;
+  snakeScoreEl.textContent = "0";
+  spawnFood();
+  snakeRunning = true;
+  snakeOverlay.style.display = "none";
+  drawSnakeScene();
+  snakeTimer = setInterval(stepSnake, 115);
+}
+
+function endSnakeGame() {
+  snakeRunning = false;
+  clearInterval(snakeTimer);
+  if (snakeScore > snakeBest) {
+    snakeBest = snakeScore;
+    snakeBestEl.textContent = snakeBest;
+    try { localStorage.setItem(SNAKE_BEST_KEY, String(snakeBest)); } catch (_) {}
+  }
+  snakeMsg.textContent = `Game Over! Apples Eaten: ${snakeScore}`;
+  snakeOverlay.querySelector("button").textContent = "↻ Play Again";
+  snakeOverlay.style.display = "flex";
+}
+
+function setSnakeDir(nx, ny) {
+  if (!snakeRunning) return;
+  if (nx === -dir.x && ny === -dir.y) return; // Prevent instant 180-degree self-collision
+  nextDir = { x: nx, y: ny };
+}
+
+function stepSnake() {
+  if (!snakeRunning) return;
+  dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+  // Wall collision
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+    drawSnakeScene();
+    endSnakeGame();
+    return;
+  }
+
+  // Self collision
+  if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+    drawSnakeScene();
+    endSnakeGame();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (head.x === food.x && head.y === food.y) {
+    snakeScore += 10;
+    snakeScoreEl.textContent = snakeScore;
+    spawnFood();
+  } else {
+    snake.pop();
+  }
+
+  drawSnakeScene();
+}
+
+function drawSnakeScene() {
+  const W = snakeCanvas.width;
+  const H = snakeCanvas.height;
+
+  // Warm linen grid background
+  sctx.fillStyle = "#f4f1ea";
+  sctx.fillRect(0, 0, W, H);
+
+  sctx.strokeStyle = "rgba(214, 207, 194, 0.45)";
+  sctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += CELL) {
+    sctx.beginPath();
+    sctx.moveTo(x, 0);
+    sctx.lineTo(x, H);
+    sctx.stroke();
+  }
+  for (let y = 0; y <= H; y += CELL) {
+    sctx.beginPath();
+    sctx.moveTo(0, y);
+    sctx.lineTo(W, y);
+    sctx.stroke();
+  }
+
+  // Apple (Terracotta Red + Leaf)
+  const fx = food.x * CELL + CELL / 2;
+  const fy = food.y * CELL + CELL / 2;
+  sctx.fillStyle = "#c2410c";
+  sctx.beginPath();
+  sctx.arc(fx, fy + 1, CELL * 0.36, 0, Math.PI * 2);
+  sctx.fill();
+  sctx.fillStyle = "#466d5d";
+  sctx.beginPath();
+  sctx.ellipse(fx + 2, fy - 4, 3, 1.6, -0.5, 0, Math.PI * 2);
+  sctx.fill();
+
+  // Snake Body
+  snake.forEach((seg, idx) => {
+    const px = seg.x * CELL + 1.5;
+    const py = seg.y * CELL + 1.5;
+    const size = CELL - 3;
+    sctx.fillStyle = idx === 0 ? "#2c4a3e" : "#5c8374";
+    sctx.beginPath();
+    sctx.roundRect(px, py, size, size, idx === 0 ? 4 : 3);
+    sctx.fill();
+
+    // Eyes on head
+    if (idx === 0) {
+      sctx.fillStyle = "#fffdfa";
+      sctx.fillRect(px + 2.5, py + 2.5, 2, 2);
+      sctx.fillRect(px + size - 4.5, py + 2.5, 2, 2);
+    }
   });
 }
 
-function drawCar(x, y, w, h, bodyColor, isPlayer, isPolice) {
-  // Shadow
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.roundRect(x + 2, y + 3, w, h, 5);
-  ctx.fill();
-
-  // Body
-  ctx.fillStyle = bodyColor;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 5);
-  ctx.fill();
-
-  // Windshield & Rear Glass
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(x + 4, y + 8, w - 8, 9);
-  ctx.fillRect(x + 5, y + h - 13, w - 10, 6);
-
-  // Headlights
-  ctx.fillStyle = "#fef08a";
-  ctx.fillRect(x + 3, y + 1, 5, 2.5);
-  ctx.fillRect(x + w - 8, y + 1, 5, 2.5);
-
-  // Police Lightbar
-  if (isPolice) {
-    const flash = Math.floor(sirenTick / 8) % 2 === 0;
-    ctx.fillStyle = flash ? "#ef4444" : "#3b82f6";
-    ctx.fillRect(x + 4, y + 19, (w - 8) / 2, 3.5);
-    ctx.fillStyle = flash ? "#3b82f6" : "#ef4444";
-    ctx.fillRect(x + 4 + (w - 8) / 2, y + 19, (w - 8) / 2, 3.5);
-  }
-}
-
-function drawChaseScene() {
-  const W = canvas.width;
-  const H = canvas.height;
-  const roadLeft = 95;
-  const roadW = W - 190;
-
-  // Roadside terrain
-  ctx.fillStyle = "#2b332e";
-  ctx.fillRect(0, 0, W, H);
-
-  // Asphalt road
-  ctx.fillStyle = "#292524";
-  ctx.fillRect(roadLeft, 0, roadW, H);
-
-  // Road edges
-  ctx.fillStyle = "#e7e2d8";
-  ctx.fillRect(roadLeft, 0, 3, H);
-  ctx.fillRect(roadLeft + roadW - 3, 0, 3, H);
-
-  // Dashed lane dividers
-  ctx.fillStyle = "rgba(231, 226, 216, 0.35)";
-  const laneW = roadW / 4;
-  for (let l = 1; l < 4; l++) {
-    const lx = roadLeft + l * laneW - 1.5;
-    for (let y = (roadOffset % 28) - 28; y < H; y += 28) {
-      ctx.fillRect(lx, y, 3, 14);
-    }
-  }
-
-  // Obstacles
-  obstacles.forEach(o => {
-    drawCar(o.x, o.y, o.w, o.h, o.type === "police" ? "#1c1917" : o.color, false, o.type === "police");
-  });
-
-  // Player Getaway Car
-  drawCar(player.x, player.y, player.w, player.h, "#c2410c", true, false);
-
-  // Chasing Patrol Car at Bottom Edge
-  const chaserX = player.x + Math.sin(sirenTick * 0.08) * 14;
-  drawCar(chaserX, H - 18, 26, 36, "#18181b", false, true);
-}
-
-function chaseLoop() {
-  if (!gameRunning) return;
-  sirenTick++;
-  const speed = 3.2 + Math.min(3.5, gameScore / 450);
-  roadOffset += speed;
-  gameScore++;
-  if (gameScore % 5 === 0) scoreEl.textContent = gameScore;
-
-  const roadLeft = 100;
-  const roadRight = canvas.width - 100 - player.w;
-  if (keysDown.left) player.x = Math.max(roadLeft, player.x - player.speed);
-  if (keysDown.right) player.x = Math.min(roadRight, player.x + player.speed);
-
-  spawnTimer++;
-  const spawnInterval = Math.max(24, 54 - Math.floor(gameScore / 80));
-  if (spawnTimer >= spawnInterval) {
-    spawnTimer = 0;
-    spawnObstacle();
-  }
-
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.y += o.spd;
-    // Collision check with slight forgiveness margin
-    if (
-      player.x + 3 < o.x + o.w - 3 &&
-      player.x + player.w - 3 > o.x + 3 &&
-      player.y + 3 < o.y + o.h - 3 &&
-      player.y + player.h - 3 > o.y + 3
-    ) {
-      drawChaseScene();
-      endChaseGame();
-      return;
-    }
-    if (o.y > canvas.height + 20) obstacles.splice(i, 1);
-  }
-
-  drawChaseScene();
-  requestAnimationFrame(chaseLoop);
-}
-
-/* Touch / Mouse Steering Controls */
-const btnLeft = document.getElementById("btnLeft");
-const btnRight = document.getElementById("btnRight");
-btnLeft.addEventListener("pointerdown", () => { keysDown.left = true; });
-btnLeft.addEventListener("pointerup", () => { keysDown.left = false; });
-btnLeft.addEventListener("pointerleave", () => { keysDown.left = false; });
-btnRight.addEventListener("pointerdown", () => { keysDown.right = true; });
-btnRight.addEventListener("pointerup", () => { keysDown.right = false; });
-btnRight.addEventListener("pointerleave", () => { keysDown.right = false; });
-
-/* Drag/Tap directly on Canvas to steer */
-canvas.addEventListener("pointermove", e => {
-  if (!gameRunning || e.buttons === 0 && e.pointerType === "mouse") return;
-  const rect = canvas.getBoundingClientRect();
-  const relX = ((e.clientX - rect.left) / rect.width) * canvas.width;
-  player.x = Math.max(100, Math.min(canvas.width - 100 - player.w, relX - player.w / 2));
+/* Swipe controls on Snake Canvas */
+let touchStartX = 0, touchStartY = 0;
+snakeCanvas.addEventListener("pointerdown", e => {
+  touchStartX = e.clientX;
+  touchStartY = e.clientY;
 });
 
-/* Keyboard Shortcuts (1-9 for logs, ArrowLeft/ArrowRight for Car Chase) */
+snakeCanvas.addEventListener("pointerup", e => {
+  if (!snakeRunning) return;
+  const dx = e.clientX - touchStartX;
+  const dy = e.clientY - touchStartY;
+  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    setSnakeDir(dx > 0 ? 1 : -1, 0);
+  } else {
+    setSnakeDir(0, dy > 0 ? 1 : -1);
+  }
+});
+
+/* Keyboard Shortcuts (1-9 for logs when input focused/active, Arrows/WASD for Snake) */
 document.addEventListener("keydown", e => {
   if (mainContent.style.display === "none") return;
 
-  if (e.key === "ArrowLeft") {
-    keysDown.left = true;
-    if (gameRunning) e.preventDefault();
-  } else if (e.key === "ArrowRight") {
-    keysDown.right = true;
-    if (gameRunning) e.preventDefault();
+  if (snakeRunning) {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); setSnakeDir(-1, 0); return; }
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); setSnakeDir(1, 0); return; }
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); setSnakeDir(0, -1); return; }
+    if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); setSnakeDir(0, 1); return; }
   }
 
   if (document.activeElement.closest("#profileBar")) return;
@@ -1486,11 +1469,6 @@ document.addEventListener("keydown", e => {
       if (targetBtn) targetBtn.click();
     }
   }
-});
-
-document.addEventListener("keyup", e => {
-  if (e.key === "ArrowLeft") keysDown.left = false;
-  if (e.key === "ArrowRight") keysDown.right = false;
 });
 </script>
 </body>
