@@ -35,7 +35,7 @@
   .app-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 9px;
     padding-bottom: 7px;
     border-bottom: 1px solid #efeae1;
@@ -47,6 +47,7 @@
     align-items: center;
     gap: 7px;
     min-width: 0;
+    padding-top: 3px;
   }
 
   .status-dot {
@@ -68,11 +69,18 @@
     text-overflow: ellipsis;
   }
 
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
   .header-actions {
     display: flex;
     align-items: center;
     gap: 5px;
-    flex-shrink: 0;
   }
 
   .hdr-btn {
@@ -91,6 +99,42 @@
     background: #efeae1;
     color: #1c1917;
     border-color: #d6cfc2;
+  }
+
+  /* Shift Log Counter Pill (Directly Below Lock Option) */
+  .log-counter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #faf8f5;
+    border: 1px solid #e2dbd0;
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #57534e;
+  }
+
+  .log-counter-pill b {
+    color: #2c4a3e;
+    font-weight: 700;
+  }
+
+  .counter-adj {
+    background: #efeae1;
+    border: none;
+    color: #44403c;
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 15px;
+    transition: background 0.12s;
+  }
+
+  .counter-adj:hover {
+    background: #e2dbd0;
   }
 
   /* Profile Bar (Collapsible) */
@@ -715,9 +759,17 @@
         <span class="status-dot"></span>
         <span class="app-title">Avenue Living – Teams Log Formatter</span>
       </div>
-      <div class="header-actions">
-        <button class="hdr-btn" onclick="toggleProfile()" title="Set CRO Name, Emp ID & Staff for Google Form">👤 Form ID</button>
-        <button class="hdr-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+      <div class="header-right">
+        <div class="header-actions">
+          <button class="hdr-btn" onclick="toggleProfile()" title="Set CRO Name, Emp ID & Staff for Google Form">👤 Form ID</button>
+          <button class="hdr-btn" onclick="lockApp()" title="Lock access">🔒 Lock</button>
+        </div>
+        <div class="log-counter-pill" title="Shift Log Count">
+          <span>Shift Logs: <b id="shiftCountVal">0</b></span>
+          <button type="button" class="counter-adj" onclick="adjustShiftCount(-1)" title="Decrease count">−</button>
+          <button type="button" class="counter-adj" onclick="adjustShiftCount(1)" title="Increase count">+</button>
+          <button type="button" class="counter-adj" onclick="resetShiftCount()" title="Reset shift count to 0">↺</button>
+        </div>
       </div>
     </div>
 
@@ -806,6 +858,7 @@ const ACCESS_PIN = "9865";
 const STORAGE_KEY = "al_teams_unlocked_v1";
 const CUSTOM_RULES_KEY = "al_custom_tag_rules_v1";
 const HISTORY_KEY = "al_shift_history_v1";
+const SHIFT_COUNT_KEY = "al_shift_count_v1";
 
 const FORM_ID = "1FAIpQLScYoonvPgt49zSwoBdZDQddyvN8h-slPCFlwowLcvyFnksFwQ";
 const FORM_ENTRIES = {
@@ -826,10 +879,55 @@ const mainContent = document.getElementById("mainContent");
 const pinInput = document.getElementById("pinInput");
 const pinErr = document.getElementById("pinErr");
 
+/* =========================================================
+   LIVE SHIFT LOG COUNTER (Auto-resets daily per IST date)
+   ========================================================= */
+function getIstDateKey() {
+  try {
+    return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  } catch (_) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function getShiftCountState() {
+  const todayKey = getIstDateKey();
+  try {
+    const saved = JSON.parse(localStorage.getItem(SHIFT_COUNT_KEY) || "null");
+    if (saved && saved.date === todayKey && typeof saved.count === "number") {
+      return saved;
+    }
+  } catch (_) {}
+  return { date: todayKey, count: 0 };
+}
+
+function saveShiftCount(count) {
+  const safeCount = Math.max(0, count);
+  const state = { date: getIstDateKey(), count: safeCount };
+  try { localStorage.setItem(SHIFT_COUNT_KEY, JSON.stringify(state)); } catch (_) {}
+  const el = document.getElementById("shiftCountVal");
+  if (el) el.textContent = String(safeCount);
+}
+
+function loadShiftCount() {
+  const state = getShiftCountState();
+  saveShiftCount(state.count);
+}
+
+function adjustShiftCount(delta) {
+  const state = getShiftCountState();
+  saveShiftCount(state.count + delta);
+}
+
+function resetShiftCount() {
+  saveShiftCount(0);
+}
+
 function showUnlocked() {
   lockScreen.style.display = "none";
   mainContent.style.display = "block";
   loadProfileFields();
+  loadShiftCount();
   renderHistory();
   drawSnakeScene();
   setTimeout(() => document.getElementById("rawInput").focus(), 30);
@@ -1261,6 +1359,7 @@ PRESETS.forEach(([gridId, cls, actType, label], idx) => {
     };
 
     copyText(finalLine);
+    adjustShiftCount(1);
     addToHistory(finalLine);
     rawInput.value = "";
     manualBar.style.display = "none";
@@ -1287,8 +1386,8 @@ try { snakeBest = parseInt(localStorage.getItem(SNAKE_BEST_KEY) || "0", 10) || 0
 snakeBestEl.textContent = snakeBest;
 
 const CELL = 14;
-const COLS = Math.floor(snakeCanvas.width / CELL);  // 38
-const ROWS = Math.floor(snakeCanvas.height / CELL); // 14
+const COLS = Math.floor(snakeCanvas.width / CELL);
+const ROWS = Math.floor(snakeCanvas.height / CELL);
 
 let snake = [];
 let dir = { x: 1, y: 0 };
